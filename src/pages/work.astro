@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { compareProjects } from '../lib/projects';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -21,12 +22,7 @@ const projects = (await getCollection('work')).map(entry =>{
 	const [lang, ...slug] = entry.id.replace(/\.md$/, '').split('/');
 	return { params: { lang, slug: slug.join('/') || undefined }, props: entry };
 }).filter(entry => lang == defaultLang ? entry.params.lang != 'de' : entry.params.lang == lang)
-	.sort((a, b) => {
-		const aPreview = a.props.data.status === 'preview' ? 1 : 0;
-		const bPreview = b.props.data.status === 'preview' ? 1 : 0;
-		if (aPreview !== bPreview) return aPreview - bPreview;
-		return b.props.data.publishDate.valueOf() - a.props.data.publishDate.valueOf();
-	});
+	.sort((a, b) => compareProjects(a.props, b.props));
 
 const canonical = canonicalUrl(Astro.url.pathname);
 const schema = [

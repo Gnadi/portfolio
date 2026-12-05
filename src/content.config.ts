@@ -12,8 +12,10 @@ export const collections = {
 			tags: z.array(z.string()),
 			img: z.string().optional(),
 			img_alt: z.string().optional(),
-			url: z.string().url(),
-			status: z.enum(['live', 'preview']).optional(),
+			/** Live site. Left out while a project has no public deployment yet. */
+			url: z.string().url().optional(),
+			/** `wip`: still being built, shown with a "Work in Progress" badge. */
+			status: z.enum(['live', 'preview', 'wip']).optional(),
 			/** Public source repository, shown as a secondary link on the detail page. */
 			repo: z.string().url().optional(),
 			/** One-liner under the title on the detail page. */

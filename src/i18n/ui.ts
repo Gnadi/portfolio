@@ -23,6 +23,7 @@ export const project = {
         close: 'Close image',
         live: 'Live',
         preview: 'Preview',
+        wip: 'Work in Progress',
     },
     de: {
         back: 'Alle Projekte',
@@ -33,6 +34,7 @@ export const project = {
         close: 'Bild schließen',
         live: 'Live',
         preview: 'Vorschau',
+        wip: 'Work in Progress',
     },
 } as const;
 

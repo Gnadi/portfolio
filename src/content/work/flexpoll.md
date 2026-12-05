@@ -38,6 +38,9 @@ screenshots:
   - src: /assets/projects/flexpoll/vote-schedule.webp
     alt: Schedule poll showing candidate dates with morning and afternoon slots
     caption: Schedule polls collect availability per slot and surface the widest overlap.
+  - src: /assets/projects/flexpoll/vote-location.webp
+    alt: Location poll with three Vienna venues pinned on an OpenStreetMap map
+    caption: Location polls put every option on a map, so "where" is answered with a place rather than a name.
   - src: /assets/projects/flexpoll/results-priority.webp
     alt: Priority poll results with a ranked bar chart, insight panel and QR code
     caption: Results update live, and every poll gets a share link and QR code.

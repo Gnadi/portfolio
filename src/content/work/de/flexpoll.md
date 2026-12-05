@@ -38,6 +38,9 @@ screenshots:
   - src: /assets/projects/flexpoll/vote-schedule.webp
     alt: Terminumfrage mit Kandidatentagen und Vormittags- sowie Nachmittagsslots
     caption: Terminumfragen sammeln Verfügbarkeiten pro Slot und zeigen die größte Überschneidung.
+  - src: /assets/projects/flexpoll/vote-location.webp
+    alt: Ortsumfrage mit drei Wiener Orten als Pins auf einer OpenStreetMap-Karte
+    caption: Ortsumfragen setzen jede Option auf eine Karte — "wo" wird mit einem Ort beantwortet, nicht nur mit einem Namen.
   - src: /assets/projects/flexpoll/results-priority.webp
     alt: Ergebnisse einer Prioritätsumfrage mit Balkenranking, Insight-Panel und QR-Code
     caption: Ergebnisse aktualisieren sich live, und jede Umfrage bekommt Link und QR-Code.

@@ -19,23 +19,20 @@ stack:
   - localStorage
 screenshots:
   - src: /assets/projects/hochbeet/planner.webp
-    alt: Raised bed planner with plants drawn to scale as circles, a plant palette on the left and tips on the right
-    caption: The planner. Every plant is drawn at its real spacing, so the bed fills up honestly.
-  - src: /assets/projects/hochbeet/conflicts.webp
-    alt: Conflict panel listing bad neighbours like carrot versus dill alongside good pairings
-    caption: Bad neighbours are flagged with the reason — here, mature dill inhibiting carrot germination.
+    alt: Bed planner with plants drawn to scale as circles, a plant list on the left and the analysis panel with a conflict on the right
+    caption: The planner. Every plant is drawn at its real spacing, and the analysis panel flags bad neighbours with the reason.
   - src: /assets/projects/hochbeet/dashboard.webp
-    alt: Dashboard with a seasonal planting timeline and cards for two beds
-    caption: The dashboard, with a seasonal timeline and every bed at a glance.
-  - src: /assets/projects/hochbeet/seasons.webp
-    alt: Season view comparing spring, summer, autumn and winter layouts with transition advice
-    caption: Each bed holds four separate layouts, plus advice on what follows what.
+    alt: Dashboard with the day's garden jobs and cards for two beds
+    caption: The dashboard — today's jobs across all beds, and every bed at a glance.
+  - src: /assets/projects/hochbeet/yearplan.webp
+    alt: Year plan showing each planting of a bed as a bar across the months, with crop rotation advice
+    caption: The year plan shows every planting as a bar from sowing to clearing, so pre- and after-crops line up.
   - src: /assets/projects/hochbeet/plants.webp
-    alt: Plant encyclopedia entries with sun, water, yield and care notes
-    caption: The plant library — spacing, sun, water, expected yield and care notes for all 21 species.
+    alt: Plant library entries with sun, water, spacing, yield and seasons
+    caption: The plant library — spacing, sun, water, expected yield and care notes for every species.
   - src: /assets/projects/hochbeet/calendar.webp
-    alt: Month calendar with garden to-dos for the selected day
-    caption: A calendar for the jobs a bed generates — sowing, pruning, mulching.
+    alt: Month calendar with garden jobs for the selected day and what can be sown this month
+    caption: A calendar for the jobs a bed generates — sowing, pruning, harvesting, watering.
 ---
 
 Companion planting is real horticulture with real evidence behind it, and it is almost
@@ -54,7 +51,7 @@ rendered as circles at their **actual spacing**, so a single tomato visibly eats
 your bed and you cannot cheat the geometry. Placement is collision-checked: if two plants
 would overlap, the app refuses. Same species dropped nearby stack into a count instead.
 
-Underneath sits a plant library of 21 species with spacing, sun and water needs, sowing
+Underneath sits a plant library of 41 species with spacing, sun and water needs, sowing
 depth, weeks to harvest, botanical family, expected yield, and care notes — plus a
 companion matrix drawn from Central European sources (Gertrud Franck's *Mischkulturen im
 Gemüsegarten*, DGG, Sepp Brunner, Bioland guidance).
