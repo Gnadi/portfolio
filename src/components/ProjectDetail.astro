@@ -17,7 +17,7 @@ const { data } = entry;
 const t = copy[lang];
 
 const backHref = lang === 'de' ? '/de/work' : '/work/';
-const statusLabel = data.status === 'live' ? t.live : data.status === 'preview' ? t.preview : null;
+const statusLabel = data.status ? t[data.status] : null;
 
 const { Content } = await render(entry);
 ---
@@ -45,13 +45,17 @@ const { Content } = await render(entry);
 				</div>
 
 				<div class="actions">
-					<a class="action primary" href={data.url} target="_blank" rel="noreferrer">
-						{t.visit}
-						<Icon icon="external" size="1.1em" />
-					</a>
+					{
+						data.url && (
+							<a class="action primary" href={data.url} target="_blank" rel="noreferrer">
+								{t.visit}
+								<Icon icon="external" size="1.1em" />
+							</a>
+						)
+					}
 					{
 						data.repo && (
-							<a class="action" href={data.repo} target="_blank" rel="noreferrer">
+							<a class:list={['action', { primary: !data.url }]} href={data.repo} target="_blank" rel="noreferrer">
 								<Icon icon="github-logo" size="1.1em" />
 								{t.source}
 							</a>

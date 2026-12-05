@@ -19,23 +19,20 @@ stack:
   - localStorage
 screenshots:
   - src: /assets/projects/hochbeet/planner.webp
-    alt: Hochbeet-Planer mit maßstabsgetreuen Pflanzenkreisen, Pflanzenpalette links und Tipps rechts
-    caption: Der Planer. Jede Pflanze wird mit ihrem echten Abstand gezeichnet — das Beet füllt sich also ehrlich.
-  - src: /assets/projects/hochbeet/conflicts.webp
-    alt: Konfliktliste mit schlechten Nachbarn wie Karotte und Dill sowie guten Kombinationen
-    caption: Schlechte Nachbarn werden mit Begründung angezeigt — hier hemmt reifer Dill die Möhrenkeimung.
+    alt: Hochbeet-Planer mit maßstabsgetreuen Pflanzenkreisen, Pflanzenliste links und Analyse mit einem Konflikt rechts
+    caption: Der Planer. Jede Pflanze wird mit ihrem echten Abstand gezeichnet, und die Analyse nennt schlechte Nachbarn samt Begründung.
   - src: /assets/projects/hochbeet/dashboard.webp
-    alt: Dashboard mit Saisonkalender und Karten für zwei Beete
-    caption: Das Dashboard mit Saisonkalender und allen Beeten auf einen Blick.
-  - src: /assets/projects/hochbeet/seasons.webp
-    alt: Saisonansicht mit Frühling, Sommer, Herbst und Winter samt Übergangshinweisen
-    caption: Jedes Beet hält vier eigene Belegungen — dazu Hinweise, was auf was folgt.
+    alt: Dashboard mit den Gartenaufgaben des Tages und Karten für zwei Beete
+    caption: Das Dashboard — die heutigen Aufgaben über alle Beete und jedes Beet auf einen Blick.
+  - src: /assets/projects/hochbeet/yearplan.webp
+    alt: Jahresplan mit jeder Pflanzung eines Beets als Balken über die Monate und Hinweisen zur Fruchtfolge
+    caption: Der Jahresplan zeigt jede Pflanzung als Balken von der Aussaat bis zum Abräumen — Vor- und Nachkultur greifen sichtbar ineinander.
   - src: /assets/projects/hochbeet/plants.webp
-    alt: Pflanzenlexikon mit Sonne, Wasser, Ertrag und Pflegehinweisen
-    caption: Das Pflanzenlexikon — Abstand, Sonne, Wasser, erwarteter Ertrag und Pflege für alle 21 Arten.
+    alt: Pflanzenlexikon mit Sonne, Wasser, Abstand, Ertrag und Saisonen
+    caption: Das Pflanzenlexikon — Abstand, Sonne, Wasser, erwarteter Ertrag und Pflege für jede Art.
   - src: /assets/projects/hochbeet/calendar.webp
-    alt: Monatskalender mit Gartenaufgaben für den ausgewählten Tag
-    caption: Ein Kalender für die Arbeiten, die ein Beet erzeugt — säen, ausgeizen, mulchen.
+    alt: Monatskalender mit Gartenaufgaben für den ausgewählten Tag und der Aussaat im Monat
+    caption: Ein Kalender für die Arbeiten, die ein Beet erzeugt — säen, ausgeizen, ernten, gießen.
 ---
 
 Mischkultur ist echte Gartenbaukunde mit belastbarer Datenlage — und aus einem Buch heraus
@@ -55,7 +52,7 @@ Beet, und an der Geometrie lässt sich nicht vorbeimogeln. Die Platzierung prüf
 Würden sich zwei Pflanzen überlappen, verweigert die App. Dieselbe Art in der Nähe wird
 stattdessen zu einer Stückzahl zusammengefasst.
 
-Darunter liegt ein Pflanzenlexikon mit 21 Arten samt Abstand, Sonnen- und Wasserbedarf,
+Darunter liegt ein Pflanzenlexikon mit 41 Arten samt Abstand, Sonnen- und Wasserbedarf,
 Saattiefe, Wochen bis zur Ernte, botanischer Familie, erwartetem Ertrag und Pflegehinweisen
 — dazu eine Nachbarschaftsmatrix aus mitteleuropäischen Quellen (Gertrud Franck,
 *Mischkulturen im Gemüsegarten*, DGG, Sepp Brunner, Bioland-Richtlinien).

@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import Pill from './Pill.astro';
+import { project as copy } from '../i18n/ui';
 
 interface Props {
 	project: CollectionEntry<'work'>;
@@ -15,11 +16,7 @@ const id = project.id.replace(/\.md$/, '');
 const isDe = id.startsWith('de/');
 const slug = id.replace(/^de\//, '');
 const href = isDe ? `/de/work/${slug}` : `/work/${slug}/`;
-const statusLabel = data.status === 'live'
-	? 'Live'
-	: data.status === 'preview'
-		? (isDe ? 'Vorschau' : 'Preview')
-		: null;
+const statusLabel = data.status ? copy[isDe ? 'de' : 'en'][data.status] : null;
 const HeadingTag = `h${headingLevel}` as 'h2' | 'h3';
 ---
 <a class:list={['card', { preview: data.status === 'preview' }]} href={href}>

@@ -24,7 +24,7 @@ stack:
   - Vitest
 screenshots:
   - src: /assets/projects/myfaos/en/dashboard.webp
-    alt: myFAOS dashboard showing today's appointments and quick access tiles
+    alt: myFAOS dashboard showing today's appointments and active trackers
     orientation: portrait
     caption: The dashboard answers one question — what does today look like?
   - src: /assets/projects/myfaos/en/calendar.webp
@@ -36,9 +36,9 @@ screenshots:
     orientation: portrait
     caption: Household tasks, assigned and prioritised — with a split so it stays visible who is carrying what.
   - src: /assets/projects/myfaos/en/shopping.webp
-    alt: Shared shopping list with items to buy and a recently used grid
+    alt: Shared shopping list with a weekly-shop proposal and items that run out before the next shop
     orientation: portrait
-    caption: A shared shopping list, with recently used items one tap away.
+    caption: A shared shopping list that proposes the weekly shop and flags what runs out before then.
   - src: /assets/projects/myfaos/en/gifts.webp
     alt: Gift planner showing budget progress and gift ideas per child
     orientation: portrait
