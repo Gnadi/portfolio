@@ -2,8 +2,11 @@ import type { CollectionEntry } from 'astro:content';
 
 type Status = CollectionEntry<'work'>['data']['status'];
 
-/** Live projects first, then previews, then work in progress. */
-const STATUS_ORDER: Record<NonNullable<Status>, number> = { live: 0, preview: 1, wip: 2 };
+/**
+ * Live projects first, then work in progress, then previews: a project still being
+ * built is the newest work, so it should be seen before the older previews.
+ */
+const STATUS_ORDER: Record<NonNullable<Status>, number> = { live: 0, wip: 1, preview: 2 };
 
 const rank = (status: Status) => (status ? STATUS_ORDER[status] : 0);
 
