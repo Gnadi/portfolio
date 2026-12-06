@@ -11,7 +11,7 @@ tags:
   - Open Source
   - Free
 stack:
-  - React 18
+  - React 19
   - Vite
   - React Router
   - Firebase Auth
@@ -77,7 +77,7 @@ actually came out of it.
 
 ## How it is built
 
-React 18 and Vite, deliberately small: no state library, no component framework, styling
+React 19 and Vite, deliberately small: no state library, no component framework, styling
 written inline against a single theme file. The interesting code is not the UI, it is
 `useBed` — placement, collision checks, undo/redo, companion scoring and the auto-repair
 pass all live there.

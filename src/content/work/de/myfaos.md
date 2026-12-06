@@ -12,7 +12,7 @@ tags:
   - Web App
   - Side Project
 stack:
-  - React 18
+  - React 19
   - Vite
   - Tailwind CSS
   - Firebase Auth
@@ -74,7 +74,7 @@ Großeltern kommen also hinein, ohne dass jemand Konten verwalten muss.
 
 ## Wie es gebaut ist
 
-React 18 mit Vite, gestylt mit Tailwind, geroutet mit React Router, Datumslogik über
+React 19 mit Vite, gestylt mit Tailwind, geroutet mit React Router, Datumslogik über
 date-fns. Der State läuft über React Context und Hooks — kein Redux, kein Zustand —, was
 bei dieser Größe nachvollziehbarer geblieben ist als jeder Store es gewesen wäre.
 
