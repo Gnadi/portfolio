@@ -12,7 +12,7 @@ tags:
   - Web App
   - Side Project
 stack:
-  - React 18
+  - React 19
   - Vite
   - Tailwind CSS
   - Firebase Auth
@@ -74,7 +74,7 @@ gets in without an admin setting up accounts.
 
 ## How it is built
 
-React 18 with Vite, styled with Tailwind, routed with React Router, and dated with
+React 19 with Vite, styled with Tailwind, routed with React Router, and dated with
 date-fns. State is plain React Context and hooks — no Redux, no Zustand — which for an app
 of this size has stayed easier to follow than any store would have been.
 

@@ -11,7 +11,7 @@ tags:
   - Open Source
   - Free
 stack:
-  - React 18
+  - React 19
   - Three.js
   - Vite
   - Open-Meteo API
@@ -66,7 +66,7 @@ der Schwierigkeit, und der Highscore bleibt lokal gespeichert.
 
 ## Wie es gebaut ist
 
-React 18 und Three.js, gebündelt mit Vite, dazu eine kleine Vitest-Suite über die
+React 19 und Three.js, gebündelt mit Vite, dazu eine kleine Vitest-Suite über die
 Koordinatenrechnung. Die Wetterdaten kommen von **Open-Meteo**, die Städtesuche ebenfalls
 von Open-Meteo, das Reverse-Geocoding von OpenStreetMaps Nominatim — alles frei und offen,
 deshalb braucht die App keine API-Keys und verursacht keine Kosten.
