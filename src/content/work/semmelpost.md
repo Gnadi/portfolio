@@ -1,6 +1,7 @@
 ---
 title: Semmelpost
 publishDate: 2026-11-15 00:00:00
+url: https://semmelpost.at
 repo: https://github.com/Gnadi/0815baeckerei
 blog: https://blog.gnadlinger.me/blog/semmelpost/
 status: wip

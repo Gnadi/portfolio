@@ -3,6 +3,7 @@ title: FlexPoll
 publishDate: 2024-06-01 00:00:00
 url: https://flexpoll.app
 repo: https://github.com/Gnadi/0815Poll
+blog: https://blog.gnadlinger.me/blog/flexpoll/
 status: live
 tagline: Sieben Umfrageformate, kein Konto zum Abstimmen — und alles quelloffen.
 description: Open-Source-Umfragen jenseits von Ja / Nein — Ranking, Terminfindung, Ort, Priorität, Bild und vollständig anpassbare Umfragen. Kein Login zum Abstimmen nötig.

@@ -3,6 +3,7 @@ title: Kaydo
 publishDate: 2024-09-01 00:00:00
 url: https://kaydo.app
 repo: https://github.com/Gnadi/0815memories
+blog: https://blog.gnadlinger.me/blog/kaydo/
 status: live
 tagline: Die eigene Ecke des Internets für die Familie — unter eigener Adresse, verschlüsselt schon vor dem Upload.
 description: Ein privater, verschlüsselter Ort für Familienerinnerungen — Fotos, Tagebücher, Geschichten und Rezepte, ohne Werbung, KI-Training oder Datenverkauf.
