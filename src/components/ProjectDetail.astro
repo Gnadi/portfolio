@@ -61,6 +61,14 @@ const { Content } = await render(entry);
 							</a>
 						)
 					}
+					{
+						data.blog && (
+							<a class="action" href={data.blog} target="_blank" rel="noreferrer">
+								<Icon icon="pencil-line" size="1.1em" />
+								{t.blog}
+							</a>
+						)
+					}
 				</div>
 
 				<ul class="tags">
