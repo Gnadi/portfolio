@@ -3,6 +3,7 @@ title: myFAOS
 publishDate: 2024-08-15 00:00:00
 url: https://www.myfaos.app
 repo: https://github.com/Gnadi/0815familyOS
+blog: https://blog.gnadlinger.me/blog/myfaos/
 status: live
 tagline: Die unsichtbare Verwaltung des Familienalltags — Kalender, Aufgaben, Essen, Einkauf und Kinderunterlagen an einem Ort.
 description: Die operative Schicht für das Familienleben — gemeinsamer Kalender, Haushaltsaufgaben und Dokumentation für Kinder, alles in einem privaten Hub. Für Familien mit jungen Kindern.

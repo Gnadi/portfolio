@@ -3,6 +3,7 @@ title: Hochbeet
 publishDate: 2023-12-01 00:00:00
 url: https://0815hochbeet.vercel.app
 repo: https://github.com/Gnadi/0815hochbeet
+blog: https://blog.gnadlinger.me/blog/hochbeet/
 status: preview
 tagline: Ein Hochbeet-Planer, der weiß, welche Pflanzen sich vertragen — und warnt, bevor die falschen nebeneinander landen.
 description: Ein visueller Hochbeet-Planer auf Basis von Mischkultur-Daten — Pflanzen maßstabsgetreu über alle vier Jahreszeiten setzen und vor schlechten Nachbarn gewarnt werden, bevor sie in der Erde sind.

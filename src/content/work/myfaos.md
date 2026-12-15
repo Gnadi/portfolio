@@ -3,6 +3,7 @@ title: myFAOS
 publishDate: 2024-08-15 00:00:00
 url: https://www.myfaos.app
 repo: https://github.com/Gnadi/0815familyOS
+blog: https://blog.gnadlinger.me/blog/myfaos/
 status: live
 tagline: The boring, invisible admin of family life — calendar, tasks, meals, shopping and child records — in one private hub.
 description: The operational layer for family life — shared calendar, household tasks, and child documentation in one private hub. Built for families with young children.

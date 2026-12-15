@@ -3,6 +3,7 @@ title: Hochbeet
 publishDate: 2023-12-01 00:00:00
 url: https://0815hochbeet.vercel.app
 repo: https://github.com/Gnadi/0815hochbeet
+blog: https://blog.gnadlinger.me/blog/hochbeet/
 status: preview
 tagline: A raised-bed planner that knows which plants get along — and warns you before you plant the ones that don't.
 description: A visual raised-bed planner built on companion-planting data — place plants to scale across all four seasons, and get warned about bad neighbours before they go in the ground.

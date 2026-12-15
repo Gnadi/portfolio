@@ -1,8 +1,10 @@
 ---
 title: Semmelpost
 publishDate: 2026-11-15 00:00:00
+url: https://semmelpost.at
 repo: https://github.com/Gnadi/0815baeckerei
-status: wip
+blog: https://blog.gnadlinger.me/blog/semmelpost/
+status: preview
 tagline: Frühstück vom Bäcker, direkt an die Haustür — eine kostenlose Bestellseite für Bäckereien, die frühmorgens zustellen.
 description: Eine kostenlose Bestellseite für Bäckereien mit Hauszustellung — jede Bäckerei bekommt ihre eigene Adresse, die Kundschaft bestellt ohne Konto bis zum Vorabend und zahlt an der Tür.
 tags:

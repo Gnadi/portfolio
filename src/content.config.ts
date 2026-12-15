@@ -18,6 +18,8 @@ export const collections = {
 			status: z.enum(['live', 'preview', 'wip']).optional(),
 			/** Public source repository, shown as a secondary link on the detail page. */
 			repo: z.string().url().optional(),
+			/** Blog post about the project, shown as a link on the detail page. */
+			blog: z.string().url().optional(),
 			/** One-liner under the title on the detail page. */
 			tagline: z.string().optional(),
 			/** Libraries and services the project is built on. */
