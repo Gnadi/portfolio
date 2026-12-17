@@ -1,6 +1,7 @@
 ---
 title: Hochbeet
 publishDate: 2026-04-30 00:00:00
+order: 6
 url: https://0815hochbeet.vercel.app
 repo: https://github.com/Gnadi/0815hochbeet
 blog: https://blog.gnadlinger.me/blog/hochbeet/

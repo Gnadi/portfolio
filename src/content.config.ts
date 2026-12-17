@@ -8,7 +8,13 @@ export const collections = {
 		schema: z.object({
 			title: z.string(),
 			description: z.string(),
+			/** When the project started; shown as the year on the detail page. */
 			publishDate: z.coerce.date(),
+			/**
+			 * Position in project lists, lowest first, within the same status. Fixes the
+			 * order independently of the dates; projects without it sort newest first.
+			 */
+			order: z.number().int().optional(),
 			tags: z.array(z.string()),
 			img: z.string().optional(),
 			img_alt: z.string().optional(),

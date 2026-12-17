@@ -10,9 +10,13 @@ const STATUS_ORDER: Record<NonNullable<Status>, number> = { live: 0, wip: 1, pre
 
 const rank = (status: Status) => (status ? STATUS_ORDER[status] : 0);
 
-/** Sort order for project lists: by status, then newest first. */
+/** Explicit `order` first; entries without one come after those that have it. */
+const position = (order: number | undefined) => order ?? Number.MAX_SAFE_INTEGER;
+
+/** Sort order for project lists: by status, then the explicit `order`, then newest first. */
 export function compareProjects(a: CollectionEntry<'work'>, b: CollectionEntry<'work'>): number {
 	return rank(a.data.status) - rank(b.data.status)
+		|| position(a.data.order) - position(b.data.order)
 		|| b.data.publishDate.valueOf() - a.data.publishDate.valueOf();
 }
 

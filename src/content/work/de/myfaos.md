@@ -1,6 +1,7 @@
 ---
 title: myFAOS
 publishDate: 2026-04-20 00:00:00
+order: 2
 url: https://www.myfaos.app
 repo: https://github.com/Gnadi/0815familyOS
 blog: https://blog.gnadlinger.me/blog/myfaos/

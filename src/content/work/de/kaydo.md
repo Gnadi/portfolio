@@ -1,6 +1,7 @@
 ---
 title: Kaydo
 publishDate: 2026-03-27 00:00:00
+order: 1
 url: https://kaydo.app
 repo: https://github.com/Gnadi/0815memories
 blog: https://blog.gnadlinger.me/blog/kaydo/
