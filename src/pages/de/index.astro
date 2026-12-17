@@ -13,6 +13,8 @@ import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
 import Pill from '../../components/Pill.astro';
 import PortfolioPreview from '../../components/PortfolioPreview.astro';
+import ScoreLine from '../../components/ScoreLine.astro';
+import { activeYearInReview } from '../../data/yearInReview';
 
 // Page section components
 import ContactCTA from '../../components/ContactCTA.astro';
@@ -26,6 +28,8 @@ const projects = (await getCollection('work')).map((entry: any) =>{
 	.sort((a: any, b: any) => compareProjects(a.props, b.props))
 	.slice(0, 4);
 const contacts = (await getCollection('contact')).slice(0,4);
+// The yearly review, while its window is open (see src/data/yearInReview.ts).
+const review = activeYearInReview();
 ---
 
 <BaseLayout
@@ -48,6 +52,7 @@ const contacts = (await getCollection('contact')).slice(0,4);
 							<Pill size="lg"><Icon icon="external" size="1.2em" /> Blog </Pill>
 						</a>
 					</div>
+					{review && <ScoreLine review={review} lang="de" />}
 				</Hero>
 
 				<Image

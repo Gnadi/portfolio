@@ -1,0 +1,167 @@
+---
+/**
+ * The yearly review as one line under the hero buttons: a small scoreboard
+ * chip ("Saison 2026"), the year's figures and a link to the article on the
+ * blog. Quiet on purpose: it reads as a footnote to the hero, not as a
+ * second headline.
+ *
+ * The chip wears the tournament's scoreboard colours (`--board-*` in
+ * global.css), so it changes with the palette like the board in the game.
+ */
+import Icon from './Icon.astro';
+import { windowEnd, type YearInReview } from '../data/yearInReview';
+
+interface Props {
+	review: YearInReview;
+	lang: 'en' | 'de';
+}
+
+const { review, lang } = Astro.props;
+
+const otherLanguage = review.lang !== lang;
+
+const copy = {
+	en: {
+		season: `Season ${review.year}`,
+		cta: 'Read my year in review',
+		newTab: '(opens in a new tab)',
+	},
+	de: {
+		season: `Saison ${review.year}`,
+		cta: 'Jahresrückblick lesen',
+		newTab: '(öffnet in neuem Tab)',
+	},
+}[lang];
+
+// 2,402 on the English page, 2.402 on the German one.
+const figures = review.figures.map((figure) => ({
+	value: figure.value.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB'),
+	label: figure.label[lang],
+}));
+---
+
+<a
+	class="score-line"
+	href={review.url}
+	hreflang={otherLanguage ? review.lang : undefined}
+	target="_blank"
+	rel="noopener"
+	data-until={windowEnd(review)}
+>
+	<span class="chip"><span class="ball" aria-hidden="true"></span>{copy.season}</span>
+	<span class="figures">
+		{
+			figures.map((figure, i) => (
+				<span class="figure">
+					{i > 0 && <span class="sep" aria-hidden="true">·</span>}
+					<strong>{figure.value}</strong> {figure.label}
+				</span>
+			))
+		}
+	</span>
+	<span class="cta">
+		{copy.cta}
+		<Icon icon="external" size="1em" />
+		<span class="sr-only">{copy.newTab}</span>
+	</span>
+</a>
+
+<script is:inline>
+	// The build only knows the day it ran. Past the end of the window the
+	// line goes, even if no deploy has happened since.
+	(function () {
+		var el = document.currentScript && document.currentScript.previousElementSibling;
+		if (el && Date.now() > Number(el.getAttribute('data-until'))) el.remove();
+	})();
+</script>
+
+<style>
+	.score-line {
+		align-self: center;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem 0.9rem;
+		margin-top: 0.75rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--border);
+		color: var(--gray-300);
+		font-size: var(--text-sm);
+		line-height: 1.4;
+		font-variant-numeric: tabular-nums;
+		text-decoration: none;
+	}
+
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.3rem 0.6rem;
+		border-radius: var(--board-radius);
+		background-color: var(--board-bg);
+		color: var(--board-text);
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	/* A tennis ball, the same in every palette. */
+	.ball {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background-color: #dff26b;
+	}
+
+	.figures {
+		display: inline-flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0 0.4rem;
+	}
+
+	.figure {
+		white-space: nowrap;
+	}
+
+	.sep {
+		margin-right: 0.4rem;
+	}
+
+	strong {
+		font-family: var(--font-brand);
+		font-weight: 700;
+		color: var(--gray-0);
+	}
+
+	.cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		color: var(--link-color);
+		font-weight: 700;
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+		text-decoration-thickness: 1px;
+	}
+
+	.score-line:hover .cta,
+	.score-line:focus-visible .cta {
+		text-decoration-thickness: 2px;
+	}
+
+	@media (min-width: 50em) {
+		.score-line {
+			align-self: flex-start;
+			justify-content: flex-start;
+			font-size: var(--text-base);
+		}
+
+		.figures {
+			justify-content: flex-start;
+		}
+	}
+</style>
