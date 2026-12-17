@@ -1,6 +1,6 @@
 ---
 title: FlexPoll
-publishDate: 2024-06-01 00:00:00
+publishDate: 2026-03-15 00:00:00
 url: https://flexpoll.app
 repo: https://github.com/Gnadi/0815Poll
 blog: https://blog.gnadlinger.me/blog/flexpoll/

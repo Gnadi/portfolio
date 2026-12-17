@@ -1,6 +1,6 @@
 ---
 title: MeteoGuessr
-publishDate: 2024-01-01 00:00:00
+publishDate: 2026-03-03 00:00:00
 url: https://0815weather.vercel.app
 repo: https://github.com/Gnadi/0815weather
 status: preview
