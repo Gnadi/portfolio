@@ -1,0 +1,257 @@
+---
+/**
+ * The yearly review as a score bug: the little scoreboard a tennis broadcast
+ * keeps in the corner of the picture, here in the corner of the portrait.
+ * It links to the article on the blog.
+ *
+ * Wears the tournament's scoreboard colours (`--board-*` in global.css), so
+ * it changes with the palette like the board in the mini game. On a small
+ * photo it folds into a single line, so it never covers more than the
+ * bottom of it.
+ *
+ * Place it inside a `position: relative` box around the portrait that is
+ * also a size container (`container-type: inline-size`): the bug picks its
+ * form from the photo's width, not the window's.
+ */
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import { windowEnd, type YearInReview } from '../data/yearInReview';
+
+interface Props {
+	review: YearInReview;
+	lang: 'en' | 'de';
+}
+
+const { review, lang } = Astro.props;
+
+// Counted from the English entries: every project has one, and the German
+// ones are translations of the same projects.
+const projects = (await getCollection('work')).filter(
+	(entry) => !entry.id.startsWith('de/') && entry.data.publishDate.getFullYear() === review.year,
+);
+const started = projects.length;
+const live = projects.filter((entry) => entry.data.status === 'live').length;
+
+const otherLanguage = review.lang !== lang;
+
+const copy = {
+	en: {
+		season: `Season ${review.year}`,
+		total: 'Total',
+		started: 'Projects started',
+		live: 'Live today',
+		cta: otherLanguage ? 'Year in review (German)' : 'Read my year in review',
+		short: `${started} projects · ${live} live`,
+		shortCta: 'Review',
+		label: `My ${review.year} in review${otherLanguage ? ', in German' : ''}: ${started} side projects started, ${live} of them live today (opens in a new tab)`,
+	},
+	de: {
+		season: `Saison ${review.year}`,
+		total: 'Gesamt',
+		started: 'Projekte gestartet',
+		live: 'Davon live',
+		cta: otherLanguage ? 'Jahresrückblick (Englisch)' : 'Jahresrückblick lesen',
+		short: `${started} Projekte · ${live} live`,
+		shortCta: 'Rückblick',
+		label: `Mein Jahresrückblick ${review.year}${otherLanguage ? ', auf Englisch' : ''}: ${started} Projekte gestartet, ${live} davon live (öffnet in neuem Tab)`,
+	},
+}[lang];
+
+const rows = [
+	{ label: copy.started, value: started, serving: true },
+	{ label: copy.live, value: live, serving: false },
+	...review.extraRows.map((row) => ({ label: row.label[lang], value: row.value, serving: false })),
+];
+---
+
+<a
+	class="bug"
+	href={review.url}
+	hreflang={otherLanguage ? review.lang : undefined}
+	target="_blank"
+	rel="noopener"
+	aria-label={copy.label}
+	data-until={windowEnd(review)}
+>
+	<span class="full">
+		<span class="head"><span>{copy.season}</span><span>{copy.total}</span></span>
+		{
+			rows.map((row) => (
+				<span class="row">
+					<span class="name">
+						<span class:list={['dot', { serving: row.serving }]} />
+						{row.label}
+					</span>
+					<span class="value">{row.value}</span>
+				</span>
+			))
+		}
+		<span class="cta">{copy.cta}<Icon icon="external" size="1em" /></span>
+	</span>
+
+	<span class="compact">
+		<span class="score">
+			<span class="dot serving"></span>
+			<span class="year">{review.year}</span>
+			{copy.short}
+		</span>
+		<span class="cta">{copy.shortCta}<Icon icon="external" size="1em" /></span>
+	</span>
+</a>
+
+<script is:inline>
+	// The build only knows the day it ran. Past the end of the window the
+	// bug goes, even if no deploy has happened since.
+	(function () {
+		var el = document.currentScript && document.currentScript.previousElementSibling;
+		if (el && Date.now() > Number(el.getAttribute('data-until'))) el.remove();
+	})();
+</script>
+
+<style>
+	.bug {
+		position: absolute;
+		left: 0.65rem;
+		bottom: 0.65rem;
+		border-radius: var(--board-radius);
+		overflow: hidden;
+		color: var(--board-text);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		line-height: 1.2;
+		font-variant-numeric: tabular-nums;
+		text-decoration: none;
+		box-shadow: 0 6px 18px rgb(0 20 50 / 0.35);
+	}
+
+	.bug:focus-visible {
+		outline: 3px solid var(--board-accent);
+		outline-offset: 3px;
+	}
+
+	.full {
+		display: none;
+	}
+
+	.compact {
+		display: flex;
+	}
+
+	.score {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.55rem 0.65rem;
+		background-color: var(--board-bg);
+		white-space: nowrap;
+	}
+
+	.year {
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--board-accent);
+	}
+
+	.dot {
+		flex-shrink: 0;
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 50%;
+	}
+
+	/* The serving marker, as on a real board: a tennis ball, the same in
+	   every palette. */
+	.dot.serving {
+		background-color: #dff26b;
+	}
+
+	.cta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.4rem;
+		padding: 0.55rem 0.65rem;
+		background-color: var(--board-accent);
+		color: #04172b;
+		font-weight: 700;
+		white-space: nowrap;
+		transition: background-color var(--theme-transition);
+	}
+
+	.bug:hover .cta,
+	.bug:focus-visible .cta {
+		background-color: #ffffff;
+	}
+
+	/* The narrowest photos: the year is on the page already. */
+	@container (max-width: 18rem) {
+		.bug {
+			font-size: 0.75rem;
+		}
+
+		.year {
+			display: none;
+		}
+	}
+
+	@container (min-width: 22rem) {
+		.bug {
+			left: 1rem;
+			bottom: 1rem;
+			width: 15.5rem;
+			font-size: var(--text-sm);
+		}
+
+		.compact {
+			display: none;
+		}
+
+		.full {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.head {
+			display: flex;
+			justify-content: space-between;
+			padding: 0.4rem 0.75rem;
+			background-color: color-mix(in srgb, var(--board-bg) 72%, #000000);
+			color: var(--board-accent);
+			font-size: 0.6875rem;
+			font-weight: 700;
+			letter-spacing: 0.12em;
+			text-transform: uppercase;
+		}
+
+		.row {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 1rem;
+			padding: 0.5rem 0.75rem;
+			background-color: var(--board-bg);
+		}
+
+		.row + .row {
+			border-top: 1px solid rgb(255 255 255 / 0.14);
+		}
+
+		.name {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.value {
+			font-family: var(--font-brand);
+			font-size: 1.0625rem;
+			font-weight: 700;
+		}
+
+		.cta {
+			padding: 0.5rem 0.75rem;
+			font-size: 0.8125rem;
+		}
+	}
+</style>

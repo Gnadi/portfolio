@@ -3,17 +3,14 @@ import { BLOG_URL } from '../lib/schema';
 /**
  * The yearly review ("Wrapped") that the homepages feature for a few weeks
  * around New Year. The article itself lives on the blog; the portfolio only
- * shows a pill above the hero headline and the Season Recap card under it.
+ * shows a small score bug on the portrait that links to it.
  *
  * One entry per year. Next year: add an entry, nothing else.
  */
 
-type Quarters = [number, number, number, number];
-
 export interface ExtraRow {
 	label: { en: string; de: string };
-	/** One value per quarter, Q1 to Q4. The total is summed from them. */
-	quarters: Quarters;
+	value: number;
 }
 
 export interface YearInReview {
@@ -30,9 +27,10 @@ export interface YearInReview {
 	from: string;
 	to: string;
 	/**
-	 * Rows for the scoreboard beyond the two counted from the project
+	 * Rows for the score bug beyond the two counted from the project
 	 * collection, e.g. blog posts or commits. Leave empty until the numbers
-	 * are known: rows that are not here are not shown.
+	 * are known: rows that are not here are not shown. Only the desktop bug
+	 * shows them; on a phone it stays one line.
 	 */
 	extraRows: ExtraRow[];
 }

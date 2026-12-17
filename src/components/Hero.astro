@@ -9,13 +9,6 @@ const { align = 'center', tagline, title } = Astro.props;
 ---
 
 <div class:list={['hero stack gap-4', align]}>
-	{
-		Astro.slots.has('above') && (
-			<div class="above">
-				<slot name="above" />
-			</div>
-		)
-	}
 	<div class="stack gap-2">
 		<h1 class="title">{title}</h1>
 		{tagline && <p class="tagline">{tagline}</p>}
@@ -35,13 +28,6 @@ const { align = 'center', tagline, title } = Astro.props;
 		margin-inline: auto;
 	}
 
-	/* Room for an announcement above the headline, centred like the rest
-	   of the hero on small screens. */
-	.above {
-		display: flex;
-		justify-content: center;
-	}
-
 	.title {
 		font-size: var(--text-3xl);
 		color: var(--gray-0);
@@ -59,10 +45,6 @@ const { align = 'center', tagline, title } = Astro.props;
 		.start .title,
 		.start .tagline {
 			margin-inline: unset;
-		}
-
-		.start .above {
-			justify-content: flex-start;
 		}
 
 		.title {
