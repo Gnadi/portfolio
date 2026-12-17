@@ -1,16 +1,14 @@
-import { BLOG_URL } from '../lib/schema';
-
 /**
  * The yearly review ("Wrapped") that the homepages feature for a few weeks
  * around New Year. The article itself lives on the blog; the portfolio only
- * shows a small score bug on the portrait that links to it.
+ * shows a one-line score under the hero buttons that links to it.
  *
  * One entry per year. Next year: add an entry, nothing else.
  */
 
-export interface ExtraRow {
-	label: { en: string; de: string };
+export interface Figure {
 	value: number;
+	label: { en: string; de: string };
 }
 
 export interface YearInReview {
@@ -27,23 +25,24 @@ export interface YearInReview {
 	from: string;
 	to: string;
 	/**
-	 * Rows for the score bug beyond the two counted from the project
-	 * collection, e.g. blog posts or commits. Leave empty until the numbers
-	 * are known: rows that are not here are not shown. Only the desktop bug
-	 * shows them; on a phone it stays one line.
+	 * The figures on the score line, in order. Take them from the article
+	 * itself, so the homepage never says something the review does not.
 	 */
-	extraRows: ExtraRow[];
+	figures: Figure[];
 }
 
 export const yearInReviews: YearInReview[] = [
 	{
 		year: 2026,
-		// TODO: the article's own URL and its publish date, once it is out.
-		url: BLOG_URL,
+		url: 'https://blog.gnadlinger.me/blog/wrapped-2026/',
 		lang: 'de',
 		from: '2026-12-17',
 		to: '2027-02-28',
-		extraRows: [],
+		// As in the article's headline: "9 Projekte, 2.402 Deployments und ein KI-Agent".
+		figures: [
+			{ value: 9, label: { en: 'projects', de: 'Projekte' } },
+			{ value: 2402, label: { en: 'deployments', de: 'Deployments' } },
+		],
 	},
 ];
 

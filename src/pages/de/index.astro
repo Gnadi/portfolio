@@ -13,7 +13,7 @@ import Hero from '../../components/Hero.astro';
 import Icon from '../../components/Icon.astro';
 import Pill from '../../components/Pill.astro';
 import PortfolioPreview from '../../components/PortfolioPreview.astro';
-import ScoreBug from '../../components/ScoreBug.astro';
+import ScoreLine from '../../components/ScoreLine.astro';
 import { activeYearInReview } from '../../data/yearInReview';
 
 // Page section components
@@ -52,18 +52,16 @@ const review = activeYearInReview();
 							<Pill size="lg"><Icon icon="external" size="1.2em" /> Blog </Pill>
 						</a>
 					</div>
+					{review && <ScoreLine review={review} lang="de" />}
 				</Hero>
 
-				<div class="portrait">
-					<Image
-						loading="eager"
-						alt="Porträtfoto von Johannes Gnadlinger"
-						width="480"
-						height="620"
-						src="/assets/portrait.webp"
-					/>
-					{review && <ScoreBug review={review} lang="de" />}
-				</div>
+				<Image
+					loading="eager"
+					alt="Porträtfoto von Johannes Gnadlinger"
+					width="480"
+					height="620"
+					src="/assets/portrait.webp"
+				/>
 			</header>
 
 			<section class="systems-section stack gap-6 lg:gap-10">
@@ -142,18 +140,7 @@ const review = activeYearInReview();
 		}
 	}
 
-	/* The box the score bug is pinned to: exactly the photo's size, and
-	   the container the bug sizes itself against. */
-	.portrait {
-		position: relative;
-		width: 100%;
-		max-width: 480px;
-		container-type: inline-size;
-	}
-
 	.hero img {
-		display: block;
-		width: 100%;
 		aspect-ratio: 5 / 4;
 		object-fit: cover;
 		object-position: top;
