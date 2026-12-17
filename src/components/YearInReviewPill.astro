@@ -1,0 +1,101 @@
+---
+/**
+ * "New · My 2026 in review" — the small link above the homepage headline
+ * while the yearly review is featured. Goes straight to the article.
+ */
+import Icon from './Icon.astro';
+import { windowEnd, type YearInReview } from '../data/yearInReview';
+
+interface Props {
+	review: YearInReview;
+	lang: 'en' | 'de';
+}
+
+const { review, lang } = Astro.props;
+
+const copy = {
+	en: {
+		tag: 'New',
+		label: `My ${review.year} in review`,
+		inLanguage: { de: 'in German', en: '' },
+		newTab: '(opens in a new tab)',
+	},
+	de: {
+		tag: 'Neu',
+		label: `Mein Jahresrückblick ${review.year}`,
+		inLanguage: { en: 'auf Englisch', de: '' },
+		newTab: '(öffnet in neuem Tab)',
+	},
+}[lang];
+
+const inLanguage = copy.inLanguage[review.lang];
+---
+
+<a
+	class="announce"
+	href={review.url}
+	hreflang={review.lang !== lang ? review.lang : undefined}
+	target="_blank"
+	rel="noopener"
+	data-until={windowEnd(review)}
+>
+	<span class="tag">{copy.tag}</span>
+	<span>{copy.label}{inLanguage && <span class="lang"> · {inLanguage}</span>}</span>
+	<Icon icon="external" size="1em" />
+	<span class="sr-only">{copy.newTab}</span>
+</a>
+
+<script is:inline>
+	(function () {
+		var el = document.currentScript && document.currentScript.previousElementSibling;
+		if (el && Date.now() > Number(el.getAttribute('data-until'))) el.remove();
+	})();
+</script>
+
+<style>
+	.announce {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.35rem 1rem 0.35rem 0.35rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-full);
+		background-color: var(--surface);
+		box-shadow: var(--shadow-sm);
+		color: var(--gray-0);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		line-height: 1.35;
+		text-align: start;
+		text-decoration: none;
+		transition: border-color var(--theme-transition);
+	}
+
+	.announce:hover,
+	.announce:focus-visible {
+		border-color: var(--accent-regular);
+	}
+
+	.tag {
+		flex-shrink: 0;
+		padding: 0.2rem 0.6rem;
+		border-radius: var(--radius-full);
+		background-color: var(--accent-regular);
+		color: var(--accent-text-over);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.lang {
+		font-weight: 400;
+		color: var(--gray-300);
+	}
+
+	@media (min-width: 50em) {
+		.announce {
+			font-size: var(--text-base);
+		}
+	}
+</style>

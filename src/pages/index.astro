@@ -14,6 +14,9 @@ import Hero from '../components/Hero.astro';
 import Icon from '../components/Icon.astro';
 import Pill from '../components/Pill.astro';
 import PortfolioPreview from '../components/PortfolioPreview.astro';
+import SeasonRecap from '../components/SeasonRecap.astro';
+import YearInReviewPill from '../components/YearInReviewPill.astro';
+import { activeYearInReview } from '../data/yearInReview';
 
 // Page section components
 import ContactCTA from '../components/ContactCTA.astro';
@@ -30,6 +33,8 @@ const projects = (await getCollection('work')).map((entry: any) => {
 	.sort((a: any, b: any) => compareProjects(a.props, b.props))
 	.slice(0, 4);
 const contacts = (await getCollection('contact')).slice(0,4);
+// The yearly review, while its window is open (see src/data/yearInReview.ts).
+const review = activeYearInReview();
 ---
 
 <BaseLayout
@@ -44,6 +49,7 @@ const contacts = (await getCollection('contact')).slice(0,4);
 					tagline="Backend Engineer specializing in corporate payment systems and financial infrastructure. Based in Linz, Austria. 🇦🇹 🇪🇺"
 					align="start"
 				>
+					{review && <YearInReviewPill slot="above" review={review} lang="en" />}
 					<div class="roles">
 						<a href="https://cv.gnadlinger.me/" target="_blank" aria-label="Open my CV in a new tab">
 						<Pill size="lg"><Icon icon="external" size="1.2em" /> CV</Pill>
@@ -62,6 +68,8 @@ const contacts = (await getCollection('contact')).slice(0,4);
 					src="/assets/portrait.webp"
 				/>
 			</header>
+
+			{review && <SeasonRecap review={review} lang="en" />}
 
 			<section class="systems-section stack gap-6 lg:gap-10">
 				<header class="section-header stack gap-2 lg:gap-4 systems-header">

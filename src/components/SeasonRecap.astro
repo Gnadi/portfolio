@@ -1,0 +1,396 @@
+---
+/**
+ * The yearly review, featured under the homepage hero: the year in large
+ * type, a line on how it went, a link to the article on the blog, and a
+ * scoreboard of the year by quarter.
+ *
+ * It wears the tournament's scoreboard colours (`--board-*` in
+ * global.css), the same as the board over the court in the mini game, so
+ * it changes with the palette like the rest of the site.
+ */
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import { windowEnd, type YearInReview } from '../data/yearInReview';
+
+interface Props {
+	review: YearInReview;
+	lang: 'en' | 'de';
+}
+
+const { review, lang } = Astro.props;
+
+const copy = {
+	en: {
+		eyebrow: 'Season Recap',
+		summary: (started: number, live: number) =>
+			`${started} side projects started, ${live} of them live today, and a lot learned along the way. The full review of my year is on the blog.`,
+		writtenIn: { de: 'It is written in German.', en: '' },
+		cta: `Read my ${review.year} review`,
+		newTab: '(opens in a new tab)',
+		caption: `My ${review.year} by quarter`,
+		total: 'Total',
+		started: 'Projects started',
+		live: 'Live today',
+	},
+	de: {
+		eyebrow: 'Saisonrückblick',
+		summary: (started: number, live: number) =>
+			`${started} Projekte gestartet, ${live} davon heute live – und viel dazugelernt. Den ganzen Rückblick auf mein Jahr gibt es im Blog.`,
+		writtenIn: { en: 'Der Artikel ist auf Englisch.', de: '' },
+		cta: `Zum Jahresrückblick ${review.year}`,
+		newTab: '(öffnet in neuem Tab)',
+		caption: `Mein ${review.year} nach Quartalen`,
+		total: 'Gesamt',
+		started: 'Projekte gestartet',
+		live: 'Davon live',
+	},
+}[lang];
+
+// Counted from the English entries: every project has one, and the German
+// ones are translations of the same projects.
+const projects = (await getCollection('work')).filter(
+	(entry) => !entry.id.startsWith('de/') && entry.data.publishDate.getFullYear() === review.year,
+);
+
+const byQuarter = (entries: typeof projects) => {
+	const quarters = [0, 0, 0, 0];
+	for (const entry of entries) quarters[Math.floor(entry.data.publishDate.getMonth() / 3)]! += 1;
+	return quarters;
+};
+
+const started = byQuarter(projects);
+const live = byQuarter(projects.filter((entry) => entry.data.status === 'live'));
+const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+
+const rows = [
+	{ label: copy.started, quarters: started, serving: true },
+	{ label: copy.live, quarters: live, serving: false },
+	...review.extraRows.map((row) => ({ label: row.label[lang], quarters: row.quarters, serving: false })),
+];
+
+const note = copy.writtenIn[review.lang];
+---
+
+<section class="recap" aria-labelledby="recap-title" data-until={windowEnd(review)}>
+	<div class="intro">
+		<h2 id="recap-title">
+			<span class="eyebrow"><span class="ball" aria-hidden="true"></span>{copy.eyebrow}</span>
+			<span class="year">{review.year}</span>
+		</h2>
+		<p class="summary">
+			{copy.summary(sum(started), sum(live))}
+			{note && ` ${note}`}
+		</p>
+		<div class="actions">
+			<a
+				class="cta"
+				href={review.url}
+				hreflang={review.lang !== lang ? review.lang : undefined}
+				target="_blank"
+				rel="noopener"
+			>
+				{copy.cta}
+				<Icon icon="external" size="1.1em" />
+				<span class="sr-only">{copy.newTab}</span>
+			</a>
+			<span class="domain">{new URL(review.url).host}</span>
+		</div>
+	</div>
+
+	<div class="board">
+		<table>
+			<caption class="sr-only">{copy.caption}</caption>
+			<thead>
+				<tr>
+					<th scope="col" class="label">{review.year}</th>
+					<th scope="col">Q1</th>
+					<th scope="col">Q2</th>
+					<th scope="col">Q3</th>
+					<th scope="col">Q4</th>
+					<th scope="col" class="total">{copy.total}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{
+					rows.map((row) => (
+						<tr>
+							<th scope="row" class="label">
+								<span class="name">
+									<span class:list={['dot', { serving: row.serving }]} aria-hidden="true" />
+									{row.label}
+								</span>
+							</th>
+							{row.quarters.map((value) => (
+								<td>{value}</td>
+							))}
+							<td class="total">{sum(row.quarters)}</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+	</div>
+</section>
+
+<script is:inline>
+	// The build only knows the day it ran. Past the end of the window the
+	// teaser goes, even if no deploy has happened since.
+	(function () {
+		var el = document.currentScript && document.currentScript.previousElementSibling;
+		if (el && Date.now() > Number(el.getAttribute('data-until'))) el.remove();
+	})();
+</script>
+
+<style>
+	.recap {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 2rem 2.5rem;
+		padding: 1.75rem 1.5rem;
+		border-radius: var(--radius-lg);
+		background-color: var(--board-bg);
+		color: var(--board-text);
+	}
+
+	.intro {
+		flex: 1 1 20rem;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	h2 {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		margin: 0;
+		color: inherit;
+	}
+
+	.eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-family: var(--font-body);
+		font-size: var(--text-sm);
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--board-accent);
+	}
+
+	/* A tennis ball, the same in every palette. */
+	.ball {
+		width: 0.75rem;
+		height: 0.75rem;
+		border-radius: 50%;
+		background-color: #dff26b;
+		box-shadow: inset -2px -2px 0 rgb(0 0 0 / 0.15);
+	}
+
+	.year {
+		font-family: var(--font-brand);
+		font-size: clamp(5rem, 16vw, 8rem);
+		font-weight: 800;
+		line-height: 0.9;
+		letter-spacing: -0.035em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.summary {
+		max-width: 42ch;
+		font-size: var(--text-md);
+		line-height: 1.5;
+		color: var(--board-muted);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1.1rem;
+		margin-top: 0.25rem;
+	}
+
+	.cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.8rem 1.4rem;
+		border-radius: var(--radius-full);
+		background-color: #ffffff;
+		color: var(--board-bg);
+		font-weight: 700;
+		text-decoration: none;
+		transition: background-color var(--theme-transition);
+	}
+
+	.cta:hover,
+	.cta:focus-visible {
+		background-color: var(--board-accent);
+		color: #04172b;
+	}
+
+	.cta:focus-visible {
+		outline: 3px solid #ffffff;
+		outline-offset: 3px;
+	}
+
+	.domain {
+		font-size: var(--text-sm);
+		color: var(--board-muted);
+	}
+
+	/* ── The scoreboard ─────────────────────────────────────────── */
+
+	.board {
+		flex: 1.4 1 26rem;
+		min-width: 0;
+		overflow-x: auto;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		border-radius: var(--board-radius);
+		overflow: hidden;
+		background-color: rgb(0 0 0 / 0.22);
+		font-variant-numeric: tabular-nums;
+	}
+
+	thead th {
+		padding: 0.9rem 0.5rem 0.6rem;
+		font-size: 0.8125rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--board-accent);
+	}
+
+	tbody tr {
+		border-top: 1px solid rgb(255 255 255 / 0.12);
+	}
+
+	td {
+		padding: 0.75rem 0.5rem;
+		text-align: center;
+		font-family: var(--font-brand);
+		font-size: var(--text-lg);
+		font-weight: 600;
+	}
+
+	.label {
+		padding-inline: 1rem;
+		text-align: left;
+		white-space: nowrap;
+	}
+
+	tbody .label {
+		font-size: var(--text-base);
+		font-weight: 600;
+	}
+
+	.name {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.dot {
+		flex-shrink: 0;
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 50%;
+	}
+
+	/* The serving marker, as on a real board. */
+	.dot.serving {
+		background-color: #dff26b;
+	}
+
+	.total {
+		padding-inline: 0.9rem;
+	}
+
+	td.total {
+		background-color: var(--board-accent);
+		color: #04172b;
+		font-weight: 800;
+	}
+
+	/* On a phone all six columns have to fit without scrolling: tighter
+	   cells, and long labels may wrap. */
+	@media (max-width: 30em) {
+		.board {
+			flex-basis: 100%;
+		}
+
+		thead th {
+			padding-inline: 0.25rem;
+			letter-spacing: 0.04em;
+		}
+
+		td {
+			padding-inline: 0.25rem;
+			font-size: var(--text-md);
+		}
+
+		.label {
+			padding-inline: 0.75rem 0.25rem;
+			white-space: normal;
+		}
+
+		tbody .label {
+			font-size: var(--text-sm);
+		}
+
+		.total {
+			padding-inline: 0.5rem;
+		}
+	}
+
+	/* The narrowest phones (320 px): a little more room still. */
+	@media (max-width: 22em) {
+		.recap {
+			padding-inline: 1rem;
+		}
+
+		thead th,
+		td {
+			padding-inline: 0.15rem;
+		}
+
+		thead th {
+			font-size: 0.75rem;
+			letter-spacing: 0;
+		}
+
+		td {
+			font-size: var(--text-base);
+		}
+
+		.label {
+			padding-inline: 0.5rem 0.15rem;
+		}
+
+		tbody .label {
+			font-size: 0.8125rem;
+		}
+
+		.name {
+			gap: 0.35rem;
+		}
+	}
+
+	@media (min-width: 50em) {
+		.recap {
+			padding: 2.75rem;
+		}
+
+		td {
+			font-size: var(--text-xl);
+		}
+	}
+</style>
