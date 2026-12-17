@@ -23,12 +23,12 @@ const otherLanguage = review.lang !== lang;
 const copy = {
 	en: {
 		season: `Season ${review.year}`,
-		cta: otherLanguage ? 'Read my year in review (German)' : 'Read my year in review',
+		cta: 'Read my year in review',
 		newTab: '(opens in a new tab)',
 	},
 	de: {
 		season: `Saison ${review.year}`,
-		cta: otherLanguage ? 'Jahresrückblick lesen (Englisch)' : 'Jahresrückblick lesen',
+		cta: 'Jahresrückblick lesen',
 		newTab: '(öffnet in neuem Tab)',
 	},
 }[lang];
