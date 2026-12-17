@@ -1,4 +1,6 @@
 ---
+import { publicImageSize } from '../lib/images';
+
 interface Shot {
 	src: string;
 	alt: string;
@@ -8,56 +10,144 @@ interface Shot {
 
 interface Props {
 	shots: Shot[];
-	/** Screen-reader label for the close button of the lightbox. */
-	closeLabel: string;
+	labels: {
+		/** Accessible name of the carousel region. */
+		region: string;
+		close: string;
+		prev: string;
+		next: string;
+		open: string;
+	};
 }
 
-const { shots, closeLabel } = Astro.props;
+const { shots: input, labels } = Astro.props;
+const shots = input.map((shot) => ({ ...shot, size: publicImageSize(shot.src) }));
+
+/*
+ * The first shot is the hero. Phone screenshots would tower over the page at
+ * full width, so a project that leads with one shows its first two side by
+ * side instead, the way an app store presents a phone app.
+ */
+const firstLandscape = shots.findIndex((shot) => shot.orientation !== 'portrait');
+const leadingPhones = firstLandscape === -1 ? shots.length : firstLandscape;
+const heroCount = leadingPhones > 0 ? Math.min(2, leadingPhones) : 1;
+const hero = shots.slice(0, heroCount);
+const rest = shots.slice(heroCount);
+const heroIsPhone = hero[0]?.orientation === 'portrait';
 ---
 
 {
 	shots.length > 0 && (
 		<div class="gallery" data-gallery>
-			{shots.map((shot, i) => (
-				<figure class:list={['shot', shot.orientation]}>
-					<button
-						type="button"
-						class="zoom"
-						data-zoom={shot.src}
-						data-zoom-alt={shot.alt}
-						aria-label={shot.alt}
-					>
-						<img
-							src={shot.src}
-							alt={shot.alt}
-							loading={i < 2 ? 'eager' : 'lazy'}
-							decoding="async"
-						/>
-					</button>
-					{shot.caption && <figcaption>{shot.caption}</figcaption>}
-				</figure>
-			))}
+			<figure class:list={['hero', { phones: heroIsPhone }]}>
+				<div class="hero-media">
+					{hero.map((shot, i) => (
+						<button
+							type="button"
+							class="zoom"
+							data-index={i}
+							aria-label={`${labels.open}: ${shot.alt}`}
+						>
+							<img
+								src={shot.src}
+								alt={shot.alt}
+								width={shot.size?.width}
+								height={shot.size?.height}
+								loading="eager"
+								fetchpriority={i === 0 ? 'high' : 'auto'}
+								decoding="async"
+							/>
+						</button>
+					))}
+				</div>
+				{!heroIsPhone && hero[0]?.caption && <figcaption>{hero[0].caption}</figcaption>}
+			</figure>
+
+			{
+				rest.length > 0 && (
+					<section class="carousel" aria-roledescription="carousel" aria-label={labels.region}>
+						<ul class="track" data-track>
+							{rest.map((shot, i) => (
+								<li
+									class:list={['slide', shot.orientation]}
+									style={shot.size ? `--ar: ${(shot.size.width / shot.size.height).toFixed(4)}` : undefined}
+									data-slide
+								>
+									<figure>
+										<button
+											type="button"
+											class="zoom"
+											data-index={heroCount + i}
+											aria-label={`${labels.open}: ${shot.alt}`}
+										>
+											<img
+												src={shot.src}
+												alt={shot.alt}
+												width={shot.size?.width}
+												height={shot.size?.height}
+												loading="lazy"
+												decoding="async"
+											/>
+										</button>
+										{shot.caption && <figcaption>{shot.caption}</figcaption>}
+									</figure>
+								</li>
+							))}
+						</ul>
+
+						<div class="controls" data-controls>
+							<button type="button" class="step" data-step="-1" aria-label={labels.prev}>
+								<span aria-hidden="true">&larr;</span>
+							</button>
+							<p class="count" aria-live="polite">
+								<span data-current>1</span> / {rest.length}
+							</p>
+							<button type="button" class="step" data-step="1" aria-label={labels.next}>
+								<span aria-hidden="true">&rarr;</span>
+							</button>
+						</div>
+					</section>
+				)
+			}
 
 			<dialog class="lightbox" data-lightbox>
-				<button type="button" class="close" data-close aria-label={closeLabel}>&times;</button>
-				<img data-lightbox-img src="" alt="" />
+				<button type="button" class="close" data-close aria-label={labels.close}>&times;</button>
+				{shots.length > 1 && (
+					<>
+						<button type="button" class="nav prev" data-nav="-1" aria-label={labels.prev}>&larr;</button>
+						<button type="button" class="nav next" data-nav="1" aria-label={labels.next}>&rarr;</button>
+					</>
+				)}
+				<figure class="lightbox-figure">
+					<img data-lightbox-img src="" alt="" />
+					<figcaption data-lightbox-caption></figcaption>
+				</figure>
 			</dialog>
+
+			<script
+				type="application/json"
+				data-shots
+				set:html={JSON.stringify(shots.map(({ src, alt, caption }) => ({ src, alt, caption: caption ?? '' })))}
+			/>
 		</div>
 	)
 }
 
 <style>
 	.gallery {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 1.5rem;
-	}
-
-	.shot {
-		margin: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: 2rem;
+	}
+
+	figure {
+		margin: 0;
+	}
+
+	figcaption {
+		font-size: var(--text-sm);
+		color: var(--gray-400);
+		line-height: 1.45;
 	}
 
 	.zoom {
@@ -82,21 +172,148 @@ const { shots, closeLabel } = Astro.props;
 		height: auto;
 	}
 
-	figcaption {
-		font-size: var(--text-sm);
-		color: var(--gray-400);
-		line-height: 1.4;
+	/* Hero */
+	.hero {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
 	}
 
-	/* The dialog covers the viewport and centres the image with flexbox.
+	.hero-media {
+		display: flex;
+		justify-content: center;
+		gap: 1rem;
+		width: 100%;
+	}
+
+	.hero .zoom {
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-md);
+	}
+
+	/* A landscape hero never takes the whole fold on a short desktop screen. */
+	.hero:not(.phones) .zoom img {
+		width: auto;
+		max-width: 100%;
+		max-height: min(70vh, 44rem);
+	}
+
+	.hero.phones .zoom {
+		flex: 0 1 15rem;
+		border-radius: 1.25rem;
+	}
+
+	.hero figcaption {
+		max-width: 60ch;
+		text-align: center;
+	}
+
+	/* Carousel */
+	.carousel {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.track {
+		/* Landscape shots are 16:10; on a phone the slide height follows the
+		   viewport so one slide plus a sliver of the next always fits. */
+		--slide-h: min(15rem, calc(78vw * 0.625));
+
+		display: flex;
+		gap: 1rem;
+		margin: 0;
+		padding: 0.25rem 0 0.75rem;
+		list-style: none;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scroll-padding-inline: 0;
+		scrollbar-width: thin;
+	}
+
+	.slide {
+		flex: 0 0 auto;
+		scroll-snap-align: start;
+	}
+
+	.slide {
+		/* Width follows the image's own aspect ratio (set per slide at build time),
+		   so mixed landscape and phone shots share one row height undistorted. */
+		--slide-w: calc(var(--slide-h) * var(--ar, 1.6));
+	}
+
+	.slide figure {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		/* Narrow phone shots get a little extra room so the caption stays readable. */
+		inline-size: max(11rem, var(--slide-w));
+	}
+
+	.slide .zoom {
+		align-self: center;
+		inline-size: var(--slide-w);
+	}
+
+	.controls[hidden] {
+		display: none;
+	}
+
+	.controls {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1rem;
+	}
+
+	.count {
+		min-width: 4ch;
+		font-family: var(--font-brand);
+		font-size: var(--text-sm);
+		color: var(--gray-300);
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.step {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-full);
+		background-color: var(--surface);
+		color: var(--gray-100);
+		font-size: 1.1rem;
+		cursor: pointer;
+		transition:
+			border-color var(--theme-transition),
+			color var(--theme-transition),
+			opacity var(--theme-transition);
+	}
+
+	.step:hover:not(:disabled),
+	.step:focus-visible {
+		border-color: var(--accent-regular);
+		color: var(--accent-regular);
+	}
+
+	.step:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	/* Lightbox: covers the viewport and centres the image with flexbox.
 	   Letting it shrink-wrap instead leaves it stuck in the top-left corner,
 	   because `inset: 0` from the UA stylesheet defeats `margin: auto`. */
 	.lightbox {
 		inset: 0;
 		width: 100vw;
 		max-width: 100vw;
-		height: 100vh;
-		max-height: 100vh;
+		height: 100dvh;
+		max-height: 100dvh;
 		padding: 0;
 		border: none;
 		background: transparent;
@@ -112,7 +329,15 @@ const { shots, closeLabel } = Astro.props;
 	.lightbox::backdrop {
 		/* Deliberately dark in both themes — a white scrim over a light page
 		   does not read as a modal. */
-		background: hsla(212, 65%, 8%, 0.84);
+		background: hsla(212, 65%, 8%, 0.88);
+	}
+
+	.lightbox-figure {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+		max-width: 92vw;
 	}
 
 	.lightbox img {
@@ -120,20 +345,29 @@ const { shots, closeLabel } = Astro.props;
 		width: auto;
 		height: auto;
 		max-width: 92vw;
-		max-height: 90vh;
+		max-height: 82dvh;
 		border-radius: var(--radius-md);
 	}
 
-	.close {
+	.lightbox figcaption {
+		max-width: 60ch;
+		color: hsl(210, 30%, 85%);
+		text-align: center;
+	}
+
+	.lightbox figcaption:empty {
+		display: none;
+	}
+
+	.close,
+	.nav {
 		position: absolute;
-		top: 1rem;
-		right: 1rem;
 		z-index: 1;
-		width: 2.25rem;
-		height: 2.25rem;
 		display: grid;
 		place-items: center;
-		font-size: 1.5rem;
+		width: 2.75rem;
+		height: 2.75rem;
+		font-size: 1.4rem;
 		line-height: 1;
 		color: var(--gray-0);
 		background-color: var(--surface);
@@ -142,48 +376,161 @@ const { shots, closeLabel } = Astro.props;
 		cursor: pointer;
 	}
 
+	.close {
+		top: 1rem;
+		right: 1rem;
+	}
+
+	.nav {
+		bottom: 1rem;
+	}
+
+	.nav.prev {
+		left: calc(50% - 3.25rem);
+	}
+
+	.nav.next {
+		right: calc(50% - 3.25rem);
+	}
+
 	@media (min-width: 50em) {
 		.gallery {
-			grid-template-columns: repeat(2, 1fr);
-			gap: 2rem;
+			gap: 2.5rem;
 		}
 
-		.shot.portrait {
-			/* Phone shots would tower over the desktop ones at full column width. */
-			align-items: center;
+		.track {
+			--slide-h: 16rem;
 		}
 
-		.shot.portrait .zoom {
-			max-width: 20rem;
+		.controls {
+			justify-content: flex-end;
 		}
 
-		.shot.portrait figcaption {
-			text-align: center;
+		.nav {
+			top: 50%;
+			bottom: auto;
+			translate: 0 -50%;
+		}
+
+		.nav.prev {
+			left: 1.5rem;
+		}
+
+		.nav.next {
+			right: 1.5rem;
+		}
+
+		.lightbox img {
+			max-width: 84vw;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.zoom {
+		.zoom,
+		.step {
 			transition: none;
 		}
 	}
 </style>
 
 <script>
+	interface ShotData {
+		src: string;
+		alt: string;
+		caption: string;
+	}
+
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 	document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+		const shots: ShotData[] = JSON.parse(gallery.querySelector('[data-shots]')?.textContent ?? '[]');
 		const dialog = gallery.querySelector<HTMLDialogElement>('[data-lightbox]');
 		const img = gallery.querySelector<HTMLImageElement>('[data-lightbox-img]');
-		if (!dialog || !img) return;
+		const caption = gallery.querySelector<HTMLElement>('[data-lightbox-caption]');
 
-		gallery.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((button) => {
+		/* Carousel: arrows step one slide, the counter follows scrolling. */
+		const track = gallery.querySelector<HTMLElement>('[data-track]');
+		if (track) {
+			const slides = [...track.querySelectorAll<HTMLElement>('[data-slide]')];
+			const current = gallery.querySelector('[data-current]');
+			const [prev, next] = [...gallery.querySelectorAll<HTMLButtonElement>('[data-step]')];
+
+			const activeIndex = () => {
+				const left = track.scrollLeft;
+				let best = 0;
+				slides.forEach((slide, i) => {
+					if (Math.abs(slide.offsetLeft - track.offsetLeft - left)
+						< Math.abs(slides[best].offsetLeft - track.offsetLeft - left)) best = i;
+				});
+				return best;
+			};
+
+			const controls = gallery.querySelector<HTMLElement>('[data-controls]');
+
+			const update = () => {
+				// Nothing to step through when every slide already fits.
+				if (controls) controls.hidden = track.scrollWidth <= track.clientWidth + 4;
+				const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+				const index = atEnd ? slides.length - 1 : activeIndex();
+				if (current) current.textContent = String(index + 1);
+				if (prev) prev.disabled = track.scrollLeft <= 4;
+				if (next) next.disabled = atEnd;
+			};
+
+			gallery.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+				button.addEventListener('click', () => {
+					const target = slides[Math.min(slides.length - 1, Math.max(0, activeIndex() + Number(button.dataset.step)))];
+					track.scrollTo({
+						left: target.offsetLeft - track.offsetLeft,
+						behavior: reduceMotion.matches ? 'auto' : 'smooth',
+					});
+				});
+			});
+
+			track.addEventListener('scroll', update, { passive: true });
+			window.addEventListener('resize', update);
+			update();
+		}
+
+		/* Lightbox: every shot, hero included, with arrow keys and swipe. */
+		if (!dialog || !img || !caption) return;
+		let index = 0;
+
+		const show = (i: number) => {
+			index = (i + shots.length) % shots.length;
+			img.src = shots[index].src;
+			img.alt = shots[index].alt;
+			caption.textContent = shots[index].caption;
+		};
+
+		gallery.querySelectorAll<HTMLButtonElement>('[data-index]').forEach((button) => {
 			button.addEventListener('click', () => {
-				img.src = button.dataset.zoom ?? '';
-				img.alt = button.dataset.zoomAlt ?? '';
+				show(Number(button.dataset.index));
 				dialog.showModal();
 			});
 		});
 
+		dialog.querySelectorAll<HTMLButtonElement>('[data-nav]').forEach((button) => {
+			button.addEventListener('click', () => show(index + Number(button.dataset.nav)));
+		});
+
 		dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+
+		dialog.addEventListener('keydown', (event) => {
+			if (event.key === 'ArrowLeft') show(index - 1);
+			if (event.key === 'ArrowRight') show(index + 1);
+		});
+
+		let touchX: number | null = null;
+		dialog.addEventListener('touchstart', (event) => {
+			touchX = event.touches[0].clientX;
+		}, { passive: true });
+		dialog.addEventListener('touchend', (event) => {
+			if (touchX === null || shots.length < 2) return;
+			const dx = event.changedTouches[0].clientX - touchX;
+			if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+			touchX = null;
+		});
 
 		// Clicking the backdrop (i.e. outside the image) closes too.
 		dialog.addEventListener('click', (event) => {

@@ -1,11 +1,18 @@
 ---
 title: Semmelpost
 publishDate: 2026-11-15 00:00:00
+order: 4
 url: https://semmelpost.at
 repo: https://github.com/Gnadi/0815baeckerei
 blog: https://blog.gnadlinger.me/blog/semmelpost/
 status: preview
 tagline: Breakfast from the bakery, at your front door — a free order page for bakeries that deliver early in the morning.
+summary: "Multi-tenant order platform for bakeries with early-morning home delivery: customers fill in a breakfast slip until the evening before. Orders are validated server-side, and security rules are tested against the Firebase emulator."
+highlights:
+  - Own subdomain per bakery; customers order without an account
+  - Orders checked and counted in one Cloud Function transaction
+  - Baking list, route and packing slips per delivery day
+platform: Web app · Mobile-first PWA
 description: A free order page for bakeries with home delivery — every bakery gets its own address, customers order without an account until the evening before, and pay at the door.
 tags:
   - Side Project
@@ -13,18 +20,26 @@ tags:
   - Free
   - Web App
 stack:
-  - React 19
-  - TypeScript
-  - Vite
-  - React Router
-  - Firebase Auth
-  - Cloud Firestore
-  - Cloud Functions
-  - Firebase Storage
-  - i18next
-  - Workbox PWA
-  - Vitest
-  - Vercel
+  - group: Frontend
+    items:
+      - React 19
+      - TypeScript
+      - Vite
+      - React Router
+  - group: Backend
+    items:
+      - Firebase Auth
+      - Cloud Functions
+  - group: Data
+    items:
+      - Cloud Firestore
+      - Firebase Storage
+  - group: Tooling
+    items:
+      - i18next
+      - Workbox PWA
+      - Vitest
+      - Vercel
 screenshots:
   - src: /assets/projects/semmelpost/en/zettel.webp
     alt: A bakery's breakfast slip for Tuesday, with a note from the bakery and a timeline from ordering to delivery

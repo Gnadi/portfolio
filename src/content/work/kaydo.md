@@ -1,11 +1,18 @@
 ---
 title: Kaydo
-publishDate: 2024-09-01 00:00:00
+publishDate: 2026-03-27 00:00:00
+order: 1
 url: https://kaydo.app
 repo: https://github.com/Gnadi/0815memories
 blog: https://blog.gnadlinger.me/blog/kaydo/
 status: live
 tagline: Your family's own corner of the internet, at your own address, encrypted before it ever leaves the device.
+summary: A private home for family photos, journals and recipes, built as an installable PWA. Media is encrypted client-side with AES-256-GCM before upload, and Firestore security rules enforce access.
+highlights:
+  - Client-side AES-256-GCM encryption before upload
+  - Time-locked capsules and forkable, versioned recipes
+  - Export as plain files plus JSON, no lock-in
+platform: Web app · PWA
 description: A private, encrypted home for family memories — photos, journals, stories, and recipes, free of ads, AI training, and data selling.
 tags:
   - Privacy
@@ -13,18 +20,26 @@ tags:
   - Web App
   - Side Project
 stack:
-  - React
-  - Vite
-  - vite-react-ssg
-  - Tailwind CSS
-  - Firebase Auth
-  - Cloud Firestore
-  - Cloud Functions
-  - Web Crypto (AES-256-GCM)
-  - Cloudinary
-  - Workbox PWA
-  - i18next
-  - Vitest
+  - group: Frontend
+    items:
+      - React
+      - Vite
+      - vite-react-ssg
+      - Tailwind CSS
+      - Web Crypto (AES-256-GCM)
+  - group: Backend
+    items:
+      - Firebase Auth
+      - Cloud Functions
+  - group: Data
+    items:
+      - Cloud Firestore
+      - Cloudinary
+  - group: Tooling
+    items:
+      - Workbox PWA
+      - i18next
+      - Vitest
 screenshots:
   - src: /assets/projects/kaydo/en/home-desktop.webp
     alt: Kaydo home feed with daily moment circles and rich memory cards

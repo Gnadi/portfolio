@@ -1,11 +1,18 @@
 ---
 title: FlexPoll
-publishDate: 2024-06-01 00:00:00
+publishDate: 2026-03-15 00:00:00
+order: 3
 url: https://flexpoll.app
 repo: https://github.com/Gnadi/0815Poll
 blog: https://blog.gnadlinger.me/blog/flexpoll/
 status: live
 tagline: Sieben Umfrageformate, kein Konto zum Abstimmen — und alles quelloffen.
+summary: Quelloffenes Umfragetool für Gruppen, die mehr als Ja/Nein brauchen — von Terminfindung über Ranking bis zu Kartenabstimmungen. Serverlose React-und-Firebase-PWA mit transaktionalem Abstimmen und Live-Ergebnissen.
+highlights:
+  - Sieben Umfrageformate, darunter Termin, Ranking und Ort
+  - Live-Ergebnisse über Firestore-Subscriptions
+  - Stimmen in Firestore-Transaktionen; Security Rules schützen Schreibzugriffe
+platform: Web-App · PWA
 description: Open-Source-Umfragen jenseits von Ja / Nein — Ranking, Terminfindung, Ort, Priorität, Bild und vollständig anpassbare Umfragen. Kein Login zum Abstimmen nötig.
 tags:
   - Open Source
@@ -13,16 +20,24 @@ tags:
   - Free
   - Side Project
 stack:
-  - React 19
-  - TypeScript
-  - Vite
-  - Tailwind CSS
-  - Firebase Auth
-  - Cloud Firestore
-  - React Router
-  - Tiptap
-  - Leaflet
-  - Vercel
+  - group: Frontend
+    items:
+      - React 19
+      - TypeScript
+      - Vite
+      - Tailwind CSS
+      - React Router
+      - Tiptap
+      - Leaflet
+  - group: Backend
+    items:
+      - Firebase Auth
+  - group: Daten
+    items:
+      - Cloud Firestore
+  - group: Dienste
+    items:
+      - Vercel
 screenshots:
   - src: /assets/projects/flexpoll/landing.webp
     alt: FlexPoll-Startseite mit der Überschrift "Every kind of poll. Completely free."

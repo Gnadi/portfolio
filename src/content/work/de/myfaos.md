@@ -1,11 +1,18 @@
 ---
 title: myFAOS
-publishDate: 2024-08-15 00:00:00
+publishDate: 2026-04-20 00:00:00
+order: 2
 url: https://www.myfaos.app
 repo: https://github.com/Gnadi/0815familyOS
 blog: https://blog.gnadlinger.me/blog/myfaos/
 status: live
 tagline: Die unsichtbare Verwaltung des Familienalltags — Kalender, Aufgaben, Essen, Einkauf und Kinderunterlagen an einem Ort.
+summary: "Ein mobiler Familien-Hub für Eltern kleiner Kinder: gemeinsamer Kalender, Aufgaben, Essen, Einkauf und Impfpass. Gebaut mit React 19 und Firebase, mit Zugriffsregeln pro Familie und Demo-Modus."
+highlights:
+  - Zugriffskontrolle pro Familie über Firestore Rules
+  - Wochenplan speist die live synchronisierte Einkaufsliste
+  - Impfpass pro Kind mit PDF-Export
+platform: Web-App · Mobile-first
 description: Die operative Schicht für das Familienleben — gemeinsamer Kalender, Haushaltsaufgaben und Dokumentation für Kinder, alles in einem privaten Hub. Für Familien mit jungen Kindern.
 tags:
   - Family
@@ -13,16 +20,24 @@ tags:
   - Web App
   - Side Project
 stack:
-  - React 19
-  - Vite
-  - Tailwind CSS
-  - Firebase Auth
-  - Cloud Firestore
-  - React Router
-  - date-fns
-  - lucide-react
-  - Cloudinary
-  - Vitest
+  - group: Frontend
+    items:
+      - React 19
+      - Vite
+      - Tailwind CSS
+      - React Router
+      - date-fns
+      - lucide-react
+  - group: Backend
+    items:
+      - Firebase Auth
+  - group: Daten
+    items:
+      - Cloud Firestore
+      - Cloudinary
+  - group: Tooling
+    items:
+      - Vitest
 screenshots:
   - src: /assets/projects/myfaos/de/dashboard.webp
     alt: myFAOS-Dashboard mit den heutigen Terminen und aktiven Trackern

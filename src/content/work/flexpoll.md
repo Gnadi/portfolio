@@ -1,11 +1,18 @@
 ---
 title: FlexPoll
-publishDate: 2024-06-01 00:00:00
+publishDate: 2026-03-15 00:00:00
+order: 3
 url: https://flexpoll.app
 repo: https://github.com/Gnadi/0815Poll
 blog: https://blog.gnadlinger.me/blog/flexpoll/
 status: live
 tagline: Seven poll formats, no account needed to vote, and the whole thing is open source.
+summary: Open-source polling tool for groups that need more than yes/no, from date scheduling to ranking and map-based votes. A serverless React and Firebase PWA with transactional voting and live results.
+highlights:
+  - Seven poll formats, including schedule, ranking and location
+  - Live results via Firestore subscriptions
+  - Votes in Firestore transactions; security rules guard writes
+platform: Web app · PWA
 description: Open-source polls beyond yes / no — ranking, scheduling, location, priority, image, and fully custom polls. No login required to vote.
 tags:
   - Open Source
@@ -13,16 +20,24 @@ tags:
   - Free
   - Side Project
 stack:
-  - React 19
-  - TypeScript
-  - Vite
-  - Tailwind CSS
-  - Firebase Auth
-  - Cloud Firestore
-  - React Router
-  - Tiptap
-  - Leaflet
-  - Vercel
+  - group: Frontend
+    items:
+      - React 19
+      - TypeScript
+      - Vite
+      - Tailwind CSS
+      - React Router
+      - Tiptap
+      - Leaflet
+  - group: Backend
+    items:
+      - Firebase Auth
+  - group: Data
+    items:
+      - Cloud Firestore
+  - group: Services
+    items:
+      - Vercel
 screenshots:
   - src: /assets/projects/flexpoll/landing.webp
     alt: FlexPoll landing page with the headline "Every kind of poll. Completely free."

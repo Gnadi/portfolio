@@ -1,11 +1,13 @@
 ---
-import { render, type CollectionEntry } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 
 import ContactCTA from './ContactCTA.astro';
 import Icon from './Icon.astro';
 import Pill from './Pill.astro';
 import ProjectGallery from './ProjectGallery.astro';
 import { project as copy, type SiteLang } from '../i18n/ui';
+import { publicImageSize } from '../lib/images';
+import { compareProjects, stackGroups } from '../lib/projects';
 
 interface Props {
 	entry: CollectionEntry<'work'>;
@@ -18,103 +20,233 @@ const t = copy[lang];
 
 const backHref = lang === 'de' ? '/de/work' : '/work/';
 const statusLabel = data.status ? t[data.status] : null;
+const groups = stackGroups(data.stack);
 
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const sections = headings.filter((heading) => heading.depth === 2);
+
+/* Facts for the "at a glance" box. */
+const facts = [
+	{ label: t.year, value: String(data.publishDate.getFullYear()) },
+	...(data.platform ? [{ label: t.platform, value: data.platform }] : []),
+];
+
+/* Next project, in the same order as the project list, wrapping around. */
+const isDe = lang === 'de';
+const siblings = (await getCollection('work'))
+	.filter((item) => item.id.startsWith('de/') === isDe)
+	.sort(compareProjects);
+const position = siblings.findIndex((item) => item.id === entry.id);
+const nextEntry = siblings.length > 1 ? siblings[(position + 1) % siblings.length] : null;
+const nextSlug = nextEntry?.id.replace(/\.md$/, '').replace(/^de\//, '');
+const nextHref = nextSlug ? (isDe ? `/de/work/${nextSlug}` : `/work/${nextSlug}/`) : null;
+const nextShot = nextEntry?.data.screenshots[0];
+const nextShotSize = nextShot ? publicImageSize(nextShot.src) : undefined;
 ---
 
 <div class="stack gap-20">
-	<main class="stack gap-15">
-		<header class="wrapper stack gap-8">
+	<main class="detail">
+		<header class="wrapper head">
 			<a class="back" href={backHref}>
 				<Icon icon="arrow-left" size="1em" />
 				{t.back}
 			</a>
 
-			<div class="hero stack gap-4">
-				<div class="stack gap-2">
-					{
-						statusLabel && (
-							/* Wrapper keeps the pill at its natural width inside the column. */
-							<div class="meta">
-								<Pill>{statusLabel}</Pill>
-							</div>
-						)
-					}
-					<h1 class="title">{data.title}</h1>
-					<p class="tagline">{data.tagline ?? data.description}</p>
-				</div>
+			<div class="title-row">
+				<h1 class="title">{data.title}</h1>
+				{statusLabel && <Pill>{statusLabel}</Pill>}
+			</div>
+			<p class="tagline">{data.tagline ?? data.description}</p>
 
-				<div class="actions">
-					{
-						data.url && (
-							<a class="action primary" href={data.url} target="_blank" rel="noreferrer">
-								{t.visit}
-								<Icon icon="external" size="1.1em" />
-							</a>
-						)
-					}
-					{
-						data.repo && (
-							<a class:list={['action', { primary: !data.url }]} href={data.repo} target="_blank" rel="noreferrer">
-								<Icon icon="github-logo" size="1.1em" />
-								{t.source}
-							</a>
-						)
-					}
-					{
-						data.blog && (
-							<a class="action" href={data.blog} target="_blank" rel="noreferrer">
-								<Icon icon="pencil-line" size="1.1em" />
-								{t.blog}
-							</a>
-						)
-					}
-				</div>
-
-				<ul class="tags">
-					{data.tags.map((tag) => <li class="tag">{tag}</li>)}
-				</ul>
+			<div class="actions">
+				{
+					data.url && (
+						<a class="action primary" href={data.url} target="_blank" rel="noreferrer">
+							{t.visit}
+							<Icon icon="external" size="1.1em" />
+						</a>
+					)
+				}
+				{
+					data.repo && (
+						<a
+							class:list={['action', { primary: !data.url }]}
+							href={data.repo}
+							target="_blank"
+							rel="noreferrer"
+							aria-label={t.source}
+						>
+							<Icon icon="github-logo" size="1.1em" />
+							{t.sourceShort}
+						</a>
+					)
+				}
+				{
+					data.blog && (
+						<a class="action" href={data.blog} target="_blank" rel="noreferrer" aria-label={t.blog}>
+							<Icon icon="pencil-line" size="1.1em" />
+							{t.blogShort}
+						</a>
+					)
+				}
 			</div>
 		</header>
 
 		{
 			data.screenshots.length > 0 && (
-				<section class="wrapper stack gap-8">
-					<h2 class="section-title">{t.screenshots}</h2>
-					<ProjectGallery shots={data.screenshots} closeLabel={t.close} />
+				<section class="wrapper media" aria-label={t.screenshots}>
+					<ProjectGallery
+						shots={data.screenshots}
+						labels={{
+							region: t.screenshots,
+							close: t.close,
+							prev: t.prevImage,
+							next: t.nextImage,
+							open: t.openImage,
+						}}
+					/>
 				</section>
 			)
 		}
 
-		<section class="wrapper body">
-			<article class="prose">
-				<Content />
-			</article>
-
-			{
-				data.stack.length > 0 && (
-					<aside class="stack-panel">
-						<h2 class="panel-title">{t.stack}</h2>
-						<ul class="stack-list">
-							{data.stack.map((item) => (
+		<div class="wrapper body">
+			<section class="glance" aria-labelledby="glance-title">
+				<h2 id="glance-title" class="eyebrow">{t.glance}</h2>
+				{data.summary && <p class="summary">{data.summary}</p>}
+				{
+					data.highlights.length > 0 && (
+						<ul class="highlights">
+							{data.highlights.map((item) => (
 								<li>{item}</li>
 							))}
 						</ul>
-					</aside>
-				)
-			}
-		</section>
+					)
+				}
+				<dl class="facts">
+					{
+						facts.map(({ label, value }) => (
+							<div class="fact">
+								<dt>{label}</dt>
+								<dd>{value}</dd>
+							</div>
+						))
+					}
+					{
+						data.tags.length > 0 && (
+							<div class="fact wide">
+								<dt>{t.topics}</dt>
+								<dd>
+									<ul class="tags">
+										{data.tags.map((tag) => (
+											<li>{tag}</li>
+										))}
+									</ul>
+								</dd>
+							</div>
+						)
+					}
+				</dl>
+			</section>
+
+			<aside class="rail">
+				{
+					sections.length > 1 && (
+						<nav class="toc" aria-labelledby="toc-title" data-toc>
+							<h2 id="toc-title" class="eyebrow">{t.contents}</h2>
+							<ol>
+								{sections.map((heading) => (
+									<li>
+										<a href={`#${heading.slug}`} data-toc-link={heading.slug}>
+											{heading.text}
+										</a>
+									</li>
+								))}
+							</ol>
+						</nav>
+					)
+				}
+
+				{
+					groups.length > 0 && (
+						<section class="stack-panel" aria-labelledby="stack-title">
+							<h2 id="stack-title" class="eyebrow">{t.stack}</h2>
+							<dl class="stack-groups">
+								{groups.map(({ group, items }) => (
+									<div class="stack-group">
+										{group && <dt>{group}</dt>}
+										<dd>
+											<ul class="chips">
+												{items.map((item) => (
+													<li>{item}</li>
+												))}
+											</ul>
+										</dd>
+									</div>
+								))}
+							</dl>
+						</section>
+					)
+				}
+			</aside>
+
+			<article class="prose">
+				<Content />
+			</article>
+		</div>
+
+		{
+			nextEntry && nextHref && (
+				<nav class="wrapper next" aria-label={t.next}>
+					<a class="next-card" href={nextHref}>
+						{nextShot && (
+							<span class="next-thumb">
+								<img
+									src={nextShot.src}
+									alt=""
+									width={nextShotSize?.width}
+									height={nextShotSize?.height}
+									loading="lazy"
+									decoding="async"
+								/>
+							</span>
+						)}
+						<span class="next-text">
+							<span class="eyebrow">{t.next}</span>
+							<span class="next-title">{nextEntry.data.title}</span>
+							<span class="next-tagline">{nextEntry.data.tagline ?? nextEntry.data.description}</span>
+						</span>
+						<span class="next-arrow">
+							<Icon icon="arrow-right" size="1.4em" />
+						</span>
+					</a>
+				</nav>
+			)
+		}
 	</main>
 
 	<ContactCTA />
 </div>
 
 <style>
+	.detail {
+		display: flex;
+		flex-direction: column;
+		gap: 2.5rem;
+	}
+
+	/* Header: everything a visitor needs to decide, in one compact block. */
+	.head {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
 	.back {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
 		width: fit-content;
+		margin-block-end: 0.5rem;
 		font-family: var(--font-brand);
 		font-size: var(--text-sm);
 		color: var(--gray-300);
@@ -127,41 +259,49 @@ const { Content } = await render(entry);
 		text-decoration: underline;
 	}
 
-	.meta {
+	.title-row {
 		display: flex;
-		align-items: center;
 		flex-wrap: wrap;
-		gap: 0.75rem;
+		align-items: center;
+		gap: 0.5rem 1rem;
 	}
 
 	.title {
-		font-size: var(--text-3xl);
+		font-size: var(--text-2xl);
+		line-height: 1.1;
 		color: var(--gray-0);
 	}
 
 	.tagline {
 		max-width: 55ch;
-		font-size: var(--text-lg);
+		font-size: var(--text-md);
+		line-height: 1.5;
 		color: var(--gray-300);
 	}
 
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem;
+		gap: 0.625rem;
+		margin-block-start: 0.25rem;
 	}
 
 	.action {
+		/* On a phone the buttons share the row instead of stacking. */
+		flex: 1 1 auto;
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		gap: 0.5rem;
-		padding: 0.6em 1.5em;
+		min-height: 2.75rem;
+		padding: 0.5em 1.1em;
 		border-radius: var(--radius-full);
 		border: 1px solid var(--border);
 		background-color: var(--surface);
 		color: var(--gray-100);
 		font-family: var(--font-brand);
-		font-size: var(--text-base);
+		font-size: var(--text-sm);
+		font-weight: 600;
 		text-decoration: none;
 		white-space: nowrap;
 		transition:
@@ -190,54 +330,158 @@ const { Content } = await render(entry);
 		color: var(--accent-text-over);
 	}
 
-	.tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		list-style: none;
-		padding: 0;
-	}
-
-	.tag {
-		padding: 0.3rem 0.8rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-full);
+	/* Shared small label used for every box heading on the page. */
+	.eyebrow {
+		font-family: var(--font-brand);
 		font-size: var(--text-sm);
-		color: var(--gray-300);
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--gray-400);
 	}
 
-	.section-title,
-	.panel-title {
-		font-size: var(--text-xl);
-		color: var(--gray-0);
-	}
-
+	/* Body: at-a-glance box, then stack, then write-up on a phone;
+	   write-up beside a sticky rail on a wide screen. */
 	.body {
 		display: grid;
-		gap: 3rem;
+		grid-template-areas:
+			'glance'
+			'rail'
+			'prose';
+		gap: 2rem;
+		align-items: start;
 	}
 
-	.stack-panel {
-		align-self: start;
+	.glance {
+		grid-area: glance;
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
-		padding: 1.5rem;
+		padding: 1.25rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-lg);
 		background-color: var(--surface);
 	}
 
-	.stack-list {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		list-style: none;
-		padding: 0;
+	.summary {
+		font-size: var(--text-base);
+		line-height: 1.55;
+		color: var(--gray-100);
 	}
 
-	.stack-list li {
-		padding: 0.3rem 0.8rem;
+	.highlights {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.highlights li {
+		position: relative;
+		padding-inline-start: 1.5rem;
+		color: var(--gray-200);
+		line-height: 1.5;
+	}
+
+	.highlights li::before {
+		content: '';
+		position: absolute;
+		inset-inline-start: 0.25rem;
+		top: 0.55em;
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: var(--radius-full);
+		background-color: var(--accent-regular);
+	}
+
+	.facts {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem 1.5rem;
+		margin: 0;
+		padding-block-start: 1rem;
+		border-block-start: 1px solid var(--border);
+	}
+
+	.fact {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+
+	.fact.wide {
+		grid-column: 1 / -1;
+	}
+
+	.fact dt {
+		font-size: var(--text-sm);
+		color: var(--gray-400);
+	}
+
+	.fact dd {
+		margin: 0;
+		color: var(--gray-0);
+		font-weight: 600;
+	}
+
+	.tags,
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tags li {
+		padding: 0.2rem 0.7rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-full);
+		font-size: var(--text-sm);
+		font-weight: 400;
+		color: var(--gray-300);
+	}
+
+	.rail {
+		grid-area: rail;
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	/* A table of contents only pays off beside the text. */
+	.toc {
+		display: none;
+	}
+
+	.stack-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.stack-groups {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+		margin: 0;
+	}
+
+	.stack-group dt {
+		margin-block-end: 0.4rem;
+		font-size: var(--text-sm);
+		color: var(--gray-300);
+	}
+
+	.stack-group dd {
+		margin: 0;
+	}
+
+	.chips li {
+		padding: 0.25rem 0.7rem;
 		border-radius: var(--radius-full);
 		background-color: var(--accent-subtle-overlay);
 		color: var(--gray-100);
@@ -246,16 +490,18 @@ const { Content } = await render(entry);
 
 	/* Markdown body */
 	.prose {
-		max-width: 70ch;
+		grid-area: prose;
+		max-width: 68ch;
 		color: var(--gray-200);
 		font-size: var(--text-base);
 		line-height: 1.7;
 	}
 
 	.prose :global(h2) {
-		margin-block: 2.5rem 1rem;
+		margin-block: 2.5rem 0.75rem;
 		font-size: var(--text-xl);
 		color: var(--gray-0);
+		scroll-margin-block-start: 1.5rem;
 	}
 
 	.prose :global(h3) {
@@ -264,7 +510,7 @@ const { Content } = await render(entry);
 		color: var(--gray-100);
 	}
 
-	.prose :global(:first-child) {
+	.prose > :global(:first-child) {
 		margin-block-start: 0;
 	}
 
@@ -306,27 +552,216 @@ const { Content } = await render(entry);
 		font-style: italic;
 	}
 
+	/* Next project */
+	.next-card {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: 1rem;
+		padding: 1rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		background-color: var(--surface);
+		color: inherit;
+		text-decoration: none;
+		transition: border-color var(--theme-transition);
+	}
+
+	.next-card:hover,
+	.next-card:focus-visible {
+		border-color: var(--accent-regular);
+	}
+
+	.next-thumb {
+		display: none;
+	}
+
+	.next-text {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		min-width: 0;
+	}
+
+	.next-title {
+		font-family: var(--font-brand);
+		font-size: var(--text-xl);
+		font-weight: 700;
+		color: var(--gray-0);
+	}
+
+	.next-tagline {
+		color: var(--gray-300);
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.next-arrow {
+		color: var(--accent-regular);
+	}
+
 	@media (min-width: 50em) {
+		.detail {
+			gap: 3.5rem;
+		}
+
 		.title {
-			font-size: var(--text-5xl);
+			font-size: var(--text-4xl);
 		}
 
 		.tagline {
-			font-size: var(--text-xl);
+			font-size: var(--text-lg);
 		}
 
-		.section-title,
-		.panel-title {
-			font-size: var(--text-2xl);
+		.action {
+			flex: 0 0 auto;
+			font-size: var(--text-base);
+			padding-inline: 1.4em;
 		}
 
 		.body {
-			grid-template-columns: minmax(0, 1fr) 20rem;
-			gap: 4rem;
+			grid-template-columns: minmax(0, 1fr) 18rem;
+			grid-template-areas:
+				'glance rail'
+				'prose rail';
+			column-gap: 4rem;
+			row-gap: 2.5rem;
+		}
+
+		.glance {
+			padding: 1.75rem;
+		}
+
+		.summary {
+			font-size: var(--text-md);
+		}
+
+		.facts {
+			grid-template-columns: repeat(2, auto) minmax(0, 1fr);
+		}
+
+		.fact.wide {
+			grid-column: auto;
+		}
+
+		.rail {
+			position: sticky;
+			top: 1.5rem;
+			max-height: calc(100vh - 3rem);
+			overflow-y: auto;
+			gap: 2rem;
+			padding-inline-end: 0.25rem;
+			scrollbar-width: thin;
+		}
+
+		.toc {
+			display: flex;
+			flex-direction: column;
+			gap: 0.75rem;
+		}
+
+		.toc ol {
+			display: flex;
+			flex-direction: column;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+			border-inline-start: 1px solid var(--border);
+		}
+
+		.toc a {
+			display: block;
+			margin-inline-start: -1px;
+			padding: 0.35rem 0 0.35rem 0.9rem;
+			border-inline-start: 2px solid transparent;
+			color: var(--gray-300);
+			font-size: var(--text-sm);
+			line-height: 1.4;
+			text-decoration: none;
+			transition:
+				color var(--theme-transition),
+				border-color var(--theme-transition);
+		}
+
+		.toc a:hover,
+		.toc a:focus-visible {
+			color: var(--link-color);
+		}
+
+		.toc a[aria-current='true'] {
+			border-inline-start-color: var(--accent-regular);
+			color: var(--gray-0);
+			font-weight: 600;
 		}
 
 		.prose {
 			font-size: var(--text-md);
 		}
+
+		.next-card {
+			grid-template-columns: 12rem 1fr auto;
+			gap: 1.5rem;
+			padding: 1.25rem;
+		}
+
+		.next-thumb {
+			display: block;
+			aspect-ratio: 16 / 10;
+			overflow: hidden;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-md);
+		}
+
+		.next-thumb img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: top;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.toc a,
+		.next-card,
+		.action {
+			transition: none;
+		}
 	}
 </style>
+
+<script>
+	/* Scroll-spy: mark the section being read in the table of contents. */
+	document.querySelectorAll<HTMLElement>('[data-toc]').forEach((toc) => {
+		const links = [...toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+		const targets = links
+			.map((link) => document.getElementById(link.dataset.tocLink ?? ''))
+			.filter((el): el is HTMLElement => el !== null);
+		if (!targets.length) return;
+
+		const mark = () => {
+			// The active section is the last heading above the upper third of the screen.
+			const line = window.innerHeight / 3;
+			let active = targets[0];
+			for (const target of targets) {
+				if (target.getBoundingClientRect().top <= line) active = target;
+			}
+			links.forEach((link) => {
+				link.setAttribute('aria-current', String(link.dataset.tocLink === active.id));
+			});
+		};
+
+		let queued = false;
+		window.addEventListener('scroll', () => {
+			if (queued) return;
+			queued = true;
+			requestAnimationFrame(() => {
+				mark();
+				queued = false;
+			});
+		}, { passive: true });
+		mark();
+	});
+</script>

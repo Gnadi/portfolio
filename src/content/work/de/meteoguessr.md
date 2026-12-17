@@ -1,22 +1,35 @@
 ---
 title: MeteoGuessr
-publishDate: 2024-01-01 00:00:00
+publishDate: 2026-03-03 00:00:00
+order: 5
 url: https://0815weather.vercel.app
 repo: https://github.com/Gnadi/0815weather
 status: preview
 tagline: Ein 3D-Wetterglobus mit echten Daten — und ein Ratespiel, das genau diese Daten zu Hinweisen macht.
+summary: Eine Wetter-App auf einem interaktiven 3D-Globus, deren Live-Daten zugleich die Hinweise für ein Ortsraten-Spiel liefern. Basiert auf freien APIs ohne Key; Overlays werden aus einem 288-Punkte-Raster interpoliert.
+highlights:
+  - Aktuelle Werte und 5-Tage-Prognose für jeden Punkt des Globus
+  - Wetter-Overlays aus einem Raster von 288 Messpunkten interpoliert
+  - Vier Schwierigkeitsgrade mit wachsendem Punktabzug
+platform: Web-App
 description: Eine Wetter-App mit interaktivem Globus und einem täglichen Ratespiel — erkenne Städte oder Länder anhand ihrer aktuellen Wetterdaten.
 tags:
   - Side Project
   - Open Source
   - Free
 stack:
-  - React 19
-  - Three.js
-  - Vite
-  - Open-Meteo API
-  - OpenStreetMap Nominatim
-  - Vitest
+  - group: Frontend
+    items:
+      - React 19
+      - Three.js
+  - group: Dienste
+    items:
+      - Open-Meteo API
+      - OpenStreetMap Nominatim
+  - group: Tooling
+    items:
+      - Vite
+      - Vitest
 screenshots:
   - src: /assets/projects/meteoguessr/globe.webp
     alt: Interaktiver 3D-Globus neben einem Wetterpanel mit Londoner Werten und 5-Tage-Prognose
