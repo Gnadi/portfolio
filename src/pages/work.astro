@@ -33,7 +33,7 @@ const schema = [
 			name: project.props.data.title,
 			description: project.props.data.description,
 			url: canonicalUrl(
-				`/work/${project.params.slug ?? ''}/`
+				`/work/${project.params.slug ?? project.params.lang}/`
 			),
 		})),
 		'en'

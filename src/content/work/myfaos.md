@@ -6,6 +6,12 @@ repo: https://github.com/Gnadi/0815familyOS
 blog: https://blog.gnadlinger.me/blog/myfaos/
 status: live
 tagline: The boring, invisible admin of family life — calendar, tasks, meals, shopping and child records — in one private hub.
+summary: A mobile-first family hub for parents of young children, combining shared calendar, tasks, meals, shopping and vaccination records. Built on React 19 and Firebase, with per-family access rules and a demo mode.
+highlights:
+  - Per-family access control enforced by Firestore rules
+  - Meal plan feeds a live-synced shared shopping list
+  - Vaccination record per child with PDF export
+platform: Web app · Mobile-first
 description: The operational layer for family life — shared calendar, household tasks, and child documentation in one private hub. Built for families with young children.
 tags:
   - Family
@@ -13,16 +19,24 @@ tags:
   - Web App
   - Side Project
 stack:
-  - React 19
-  - Vite
-  - Tailwind CSS
-  - Firebase Auth
-  - Cloud Firestore
-  - React Router
-  - date-fns
-  - lucide-react
-  - Cloudinary
-  - Vitest
+  - group: Frontend
+    items:
+      - React 19
+      - Vite
+      - Tailwind CSS
+      - React Router
+      - date-fns
+      - lucide-react
+  - group: Backend
+    items:
+      - Firebase Auth
+  - group: Data
+    items:
+      - Cloud Firestore
+      - Cloudinary
+  - group: Tooling
+    items:
+      - Vitest
 screenshots:
   - src: /assets/projects/myfaos/en/dashboard.webp
     alt: myFAOS dashboard showing today's appointments and active trackers

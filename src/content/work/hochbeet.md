@@ -6,18 +6,32 @@ repo: https://github.com/Gnadi/0815hochbeet
 blog: https://blog.gnadlinger.me/blog/hochbeet/
 status: preview
 tagline: A raised-bed planner that knows which plants get along — and warns you before you plant the ones that don't.
+summary: A planner for home gardeners that draws plants to scale in a raised bed and checks them against a companion-planting matrix. Local-first, with optional Firestore sync.
+highlights:
+  - 41 plant species with spacing, yield and care data
+  - Collision-checked placement with undo/redo and auto-repair
+  - Works offline without an account; optional Firestore sync
+platform: Web app
 description: A visual raised-bed planner built on companion-planting data — place plants to scale across all four seasons, and get warned about bad neighbours before they go in the ground.
 tags:
   - Side Project
   - Open Source
   - Free
 stack:
-  - React 19
-  - Vite
-  - React Router
-  - Firebase Auth
-  - Cloud Firestore
-  - localStorage
+  - group: Frontend
+    items:
+      - React 19
+      - React Router
+  - group: Backend
+    items:
+      - Firebase Auth
+  - group: Data
+    items:
+      - Cloud Firestore
+      - localStorage
+  - group: Tooling
+    items:
+      - Vite
 screenshots:
   - src: /assets/projects/hochbeet/planner.webp
     alt: Bed planner with plants drawn to scale as circles, a plant list on the left and the analysis panel with a conflict on the right

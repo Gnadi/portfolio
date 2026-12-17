@@ -6,18 +6,32 @@ repo: https://github.com/Gnadi/0815hochbeet
 blog: https://blog.gnadlinger.me/blog/hochbeet/
 status: preview
 tagline: Ein Hochbeet-Planer, der weiß, welche Pflanzen sich vertragen — und warnt, bevor die falschen nebeneinander landen.
+summary: Ein Planer für Hobbygärtner, der Pflanzen maßstabsgetreu ins Hochbeet zeichnet und gegen eine Mischkultur-Matrix prüft. Lokal zuerst, mit optionaler Firestore-Synchronisation.
+highlights:
+  - 41 Pflanzenarten mit Abstand, Ertrag und Pflegedaten
+  - Kollisionsgeprüfte Platzierung mit Undo/Redo und Auto-Reparatur
+  - Ohne Konto offline nutzbar; optionale Firestore-Synchronisation
+platform: Web-App
 description: Ein visueller Hochbeet-Planer auf Basis von Mischkultur-Daten — Pflanzen maßstabsgetreu über alle vier Jahreszeiten setzen und vor schlechten Nachbarn gewarnt werden, bevor sie in der Erde sind.
 tags:
   - Side Project
   - Open Source
   - Free
 stack:
-  - React 19
-  - Vite
-  - React Router
-  - Firebase Auth
-  - Cloud Firestore
-  - localStorage
+  - group: Frontend
+    items:
+      - React 19
+      - React Router
+  - group: Backend
+    items:
+      - Firebase Auth
+  - group: Daten
+    items:
+      - Cloud Firestore
+      - localStorage
+  - group: Tooling
+    items:
+      - Vite
 screenshots:
   - src: /assets/projects/hochbeet/planner.webp
     alt: Hochbeet-Planer mit maßstabsgetreuen Pflanzenkreisen, Pflanzenliste links und Analyse mit einem Konflikt rechts

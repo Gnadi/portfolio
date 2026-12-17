@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { flatStack } from '../../lib/projects';
 import ProjectDetail from '../../components/ProjectDetail.astro';
 import { breadcrumbNode, canonicalUrl, projectNode } from '../../lib/schema';
 
@@ -28,8 +29,8 @@ const schema = [
 		datePublished: entry.data.publishDate,
 		url: entry.data.url,
 		repo: entry.data.repo,
-		stack: entry.data.stack,
-		image: entry.data.img ? canonicalUrl(entry.data.img) : undefined,
+		stack: flatStack(entry.data.stack),
+		image: canonicalUrl(entry.data.img ?? entry.data.screenshots[0]?.src ?? '/assets/og-card.png'),
 		lang: 'en',
 	}),
 	breadcrumbNode(canonical, [

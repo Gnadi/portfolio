@@ -6,6 +6,12 @@ repo: https://github.com/Gnadi/0815baeckerei
 blog: https://blog.gnadlinger.me/blog/semmelpost/
 status: preview
 tagline: Frühstück vom Bäcker, direkt an die Haustür — eine kostenlose Bestellseite für Bäckereien, die frühmorgens zustellen.
+summary: "Mandantenfähige Bestellplattform für Bäckereien mit Hauszustellung am frühen Morgen: Die Kundschaft füllt bis zum Vorabend einen Frühstückszettel aus. Bestellungen werden serverseitig geprüft, die Sicherheitsregeln gegen den Firebase-Emulator getestet."
+highlights:
+  - Eigene Subdomain pro Bäckerei; Bestellen ohne Konto
+  - Bestellungen in einer Cloud-Function-Transaktion geprüft und gezählt
+  - Backliste, Tour und Packzettel pro Liefertag
+platform: Web-App · Mobile-first-PWA
 description: Eine kostenlose Bestellseite für Bäckereien mit Hauszustellung — jede Bäckerei bekommt ihre eigene Adresse, die Kundschaft bestellt ohne Konto bis zum Vorabend und zahlt an der Tür.
 tags:
   - Side Project
@@ -13,18 +19,26 @@ tags:
   - Free
   - Web App
 stack:
-  - React 19
-  - TypeScript
-  - Vite
-  - React Router
-  - Firebase Auth
-  - Cloud Firestore
-  - Cloud Functions
-  - Firebase Storage
-  - i18next
-  - Workbox PWA
-  - Vitest
-  - Vercel
+  - group: Frontend
+    items:
+      - React 19
+      - TypeScript
+      - Vite
+      - React Router
+  - group: Backend
+    items:
+      - Firebase Auth
+      - Cloud Functions
+  - group: Daten
+    items:
+      - Cloud Firestore
+      - Firebase Storage
+  - group: Tooling
+    items:
+      - i18next
+      - Workbox PWA
+      - Vitest
+      - Vercel
 screenshots:
   - src: /assets/projects/semmelpost/de/zettel.webp
     alt: Frühstückszettel einer Bäckerei für Dienstag, mit einer Notiz der Bäckerei und einer Zeitleiste vom Bestellen bis zur Lieferung

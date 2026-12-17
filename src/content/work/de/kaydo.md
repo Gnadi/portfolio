@@ -6,6 +6,12 @@ repo: https://github.com/Gnadi/0815memories
 blog: https://blog.gnadlinger.me/blog/kaydo/
 status: live
 tagline: Die eigene Ecke des Internets für die Familie — unter eigener Adresse, verschlüsselt schon vor dem Upload.
+summary: Ein privater Ort für Familienfotos, Tagebücher und Rezepte als installierbare PWA. Medien werden vor dem Upload clientseitig mit AES-256-GCM verschlüsselt, der Zugriff wird über Firestore Security Rules durchgesetzt.
+highlights:
+  - Clientseitige AES-256-GCM-Verschlüsselung vor dem Upload
+  - Zeitversiegelte Kapseln und versionierte, forkbare Rezepte
+  - Export als lesbare Dateien plus JSON, ohne Lock-in
+platform: Web-App · PWA
 description: Ein privater, verschlüsselter Ort für Familienerinnerungen — Fotos, Tagebücher, Geschichten und Rezepte, ohne Werbung, KI-Training oder Datenverkauf.
 tags:
   - Privacy
@@ -13,18 +19,26 @@ tags:
   - Web App
   - Side Project
 stack:
-  - React
-  - Vite
-  - vite-react-ssg
-  - Tailwind CSS
-  - Firebase Auth
-  - Cloud Firestore
-  - Cloud Functions
-  - Web Crypto (AES-256-GCM)
-  - Cloudinary
-  - Workbox PWA
-  - i18next
-  - Vitest
+  - group: Frontend
+    items:
+      - React
+      - Vite
+      - vite-react-ssg
+      - Tailwind CSS
+      - Web Crypto (AES-256-GCM)
+  - group: Backend
+    items:
+      - Firebase Auth
+      - Cloud Functions
+  - group: Daten
+    items:
+      - Cloud Firestore
+      - Cloudinary
+  - group: Tooling
+    items:
+      - Workbox PWA
+      - i18next
+      - Vitest
 screenshots:
   - src: /assets/projects/kaydo/de/home-desktop.webp
     alt: Kaydo-Startseite mit Daily-Moments-Kreisen und Erinnerungskarten
